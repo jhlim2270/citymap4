@@ -1200,10 +1200,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   // ---------- 지적도 and land cover: VWorld 연속지적도, asked for by the visitor's own browser ----------
   // VWorld does not answer servers abroad, so the page calls VWorld directly with the site's VWorld key
   // (public in vworld-key.js; VWorld only accepts it from www.citymap4.com). Model metres are tied to latitude and
-  // longitude by a fit to four subway stations. Every parcel's land category (지목, the last letter of its 지번) paints
+  // longitude by a fit to 332 apartment blocks matched to VWorld buildings by block number (median 8 m). Every parcel's land category (지목, the last letter of its 지번) paints
   // the ground: 임야 as forest with trees, 전·답·과수원 as farmland, 도로 as asphalt, 대지 as paved lots, and so on.
   // The ground cover loads by itself around the view; the 지적도 button only shows the yellow boundary lines.
-  var GEO={lat0:37.3785528,lon0:127.114275,kx:88459.54,ky:110950,cr:0.73088096,ci:0.66920350,tr:581.64499,ti:-751.59954};
+  var GEO={lat0:37.3785528,lon0:127.114275,kx:88459.5386,ky:110950,cr:0.72903852,ci:0.66026437,tr:587.78711,ti:-743.51487};
   function toModel(lon,lat){var E=(lon-GEO.lon0)*GEO.kx-GEO.tr,N=(lat-GEO.lat0)*GEO.ky-GEO.ti,d=GEO.cr*GEO.cr+GEO.ci*GEO.ci;
     return [(E*GEO.cr+N*GEO.ci)/d,-(N*GEO.cr-E*GEO.ci)/d];}
   function toGeo(x,z){var ur=x,ui=-z,E=GEO.cr*ur-GEO.ci*ui+GEO.tr,N=GEO.cr*ui+GEO.ci*ur+GEO.ti; return [GEO.lon0+E/GEO.kx,GEO.lat0+N/GEO.ky];}
