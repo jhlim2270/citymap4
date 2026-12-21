@@ -312,9 +312,9 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <button type="button" data-k="stn">역</button><button type="button" data-k="apt">아파트 단지 이름</button><button type="button" data-k="dong">동 번호 <small>가까이서</small></button>
     <button type="button" data-k="bld">주요 건물</button><button type="button" data-k="nat">하천·공원·산</button>
     <p class="lp-g">건물 유형 색</p>
-    <button type="button" data-t="apt"><i class="sw" style="background:#2f6fb5"></i>아파트</button><button type="button" data-t="mix"><i class="sw" style="background:#7a4fc2"></i>주상복합</button>
-    <button type="button" data-t="offi"><i class="sw" style="background:#e08a1e"></i>오피스텔</button><button type="button" data-t="villa"><i class="sw" style="background:#2f8f5b"></i>빌라 <small>연립·다세대</small></button>
-    <button type="button" data-t="house"><i class="sw" style="background:#a8643c"></i>단독·다가구</button><button type="button" data-t="shop"><i class="sw" style="background:#8a8f96"></i>상가·업무</button>
+    <button type="button" data-t="apt"><i class="sw" style="background:#1e6bff"></i>아파트</button><button type="button" data-t="mix"><i class="sw" style="background:#a23ee8"></i>주상복합</button>
+    <button type="button" data-t="offi"><i class="sw" style="background:#ff7a00"></i>오피스텔</button><button type="button" data-t="villa"><i class="sw" style="background:#00a85a"></i>빌라 <small>연립·다세대</small></button>
+    <button type="button" data-t="house"><i class="sw" style="background:#e0352b"></i>단독·다가구</button><button type="button" data-t="shop"><i class="sw" style="background:#ffc400"></i>상가·업무</button>
     <p class="lp-tst" id="lp-tst" hidden></p>
     <p class="lp-g">세부</p>
     <button type="button" data-k="sch">학교</button><button type="button" data-k="sub">단지별 이름 <small>마을 안 1단지·2단지 등</small></button>
@@ -1768,15 +1768,17 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // ---------- 건물 유형 색: 아파트·주상복합·오피스텔·빌라·단독·상가 ----------
   // 아파트 is every complex block; the others come from which 국토부 data set lists the building's 동+지번
   // (오피스텔, 연립다세대, 아파트 자료), and from the building name and size when no deal names it
-  var TCOL={apt:0x2f6fb5,mix:0x7a4fc2,offi:0xe08a1e,villa:0x2f8f5b,house:0xa8643c,shop:0x8a8f96}, TON={}, TMESH={}, TCLS=null, TBUSY=false;
+  var TCOL={apt:0x1e6bff,mix:0xa23ee8,offi:0xff7a00,villa:0x00a85a,house:0xe0352b,shop:0xffc400}, TON={}, TMESH={}, TCLS=null, TBUSY=false;
   try{var tsv=JSON.parse(localStorage.getItem('cm4-types')||'null'); if(tsv) TON=tsv;}catch(e){}
   var UMDC={}; Object.keys(UMDN).forEach(function(c){UMDC[UMDN[c]]=c;});
   function tMerge(list,col){var pos=[];
     list.forEach(function(g){var n=g.index?g.toNonIndexed():g, a=n.attributes.position.array; for(var i=0;i<a.length;i++) pos.push(a[i]); g.dispose();});
     var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals();
-    var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.93,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); m.renderOrder=3; return m;}
-  // a coloured roof and a 4 m band round the top of each building of the type
-  function tShell(p,top){var w=walls(grow(p,1.02),top-7,top+.7,null), c=cap(grow(p,1.02),top+.7,null), g=[w.geometry,c.geometry]; return g;}
+    var C=new THREE.Color(col), m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:C,emissive:C.clone().multiplyScalar(.45),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+    m.renderOrder=3; m.castShadow=false; m.receiveShadow=true; return m;}
+  // 그 유형 건물 전체(바닥~옥상)를 진한 색으로 감싼다: 멀리서도 한눈에 보이게
+  function tShell(p,top){var g2=grow(p,1.03), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
+    var w=walls(g2,lo,top+.8,null), c=cap(g2,top+.8,null); return [w.geometry,c.geometry];}
   function tClassify(sets){var cls={apt:[],mix:[],offi:[],villa:[],house:[],shop:[]};
     OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')) cls.apt.push({p:b.poly,top:b.top});});
     Object.keys(STB).forEach(function(k){STB[k].forEach(function(b){if(!b.j) return; var top=b.top||(b.top=bTop(b)), key=b.j, n=b.n||'', t;
