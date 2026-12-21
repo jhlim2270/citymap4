@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분당 전체 건물 데이터 받기</title>
+<style>
+:root{--bg:#16181a;--ink:#f1eee7;--dim:#b9b4a8;--acc:#9fd0c8;--line:rgba(241,238,231,.2)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;display:flex;justify-content:center;padding:32px 16px}
+main{max-width:640px;width:100%;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:22px}p{margin:0;color:var(--dim)}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 18px;background:var(--acc);color:#0c1f1c;cursor:pointer;min-height:46px}
+button:disabled{opacity:.5;cursor:default}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+#log{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="../vworld-key.js"></script>
+</head>
+<body>
+<main>
+  <h1>분당 전체 건물 데이터 받기</h1>
+  <p>분당구와 판교 전체의 모든 건물(아파트, 오피스텔, 빌라, 단독주택, 상가 등) 윤곽과 이름, 층수, 건물관리번호를 브이월드에서 받아 파일 하나로 저장합니다. 10~20분 걸릴 수 있어요. 끝나면 받아진 bundang-buildings.json 파일을 Claude 채팅에 올려 주세요.</p>
+  <button type="button" id="go">데이터 받기 시작</button>
+  <div class="bar"><i id="bar"></i></div>
+  <p id="log">아직 시작하지 않았습니다.</p>
+</main>
+<script>
+// VWorld 도로명주소 건물(LT_C_SPBD) for 정자·구미·이매·수내·서현·백현·삼평 and their edges, in small boxes, one request at a time.
+// Keeps buildings of 5 floors or more, or whose name says 아파트·마을·단지, with all their attributes.
+var ST=[['미금',37.350079,127.108988],['정자',37.366812,127.108342],['수내',37.378501,127.114326],['서현',37.385002,127.123429],['이매',37.395053,127.128437],['판교',37.39465,127.111448]], R=900,
+    BOX=[127.075,37.325,127.165,37.418], SX=.004, SY=.0035, out=[], seen={};
+function nearSt(x0,y0,x1,y1){var cx=Math.max(x0,0),r;return ST.some(function(s){var lx=Math.min(Math.max(s[2],x0),x1), ly=Math.min(Math.max(s[1],y0),y1); return Math.hypot((lx-s[2])*88459,(ly-s[1])*110950)<R;});}
+var log=document.getElementById('log'), bar=document.getElementById('bar'), go=document.getElementById('go');
+function jsonp(u){return new Promise(function(res,rej){var cb='__vw'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),
+  tm=setTimeout(function(){end();rej(new Error('시간 초과'));},20000);
+  function end(){clearTimeout(tm);try{delete window[cb];}catch(e){} s.remove();}
+  window[cb]=function(j){end();res(j);}; s.onerror=function(){end();rej(new Error('불러오기 실패'));}; s.src=u+'&callback='+cb; document.head.appendChild(s);});}
+function round(g){var r=function(c){return typeof c[0]==='number'?[+c[0].toFixed(6),+c[1].toFixed(6)]:c.map(r);}; return {type:g.type,coordinates:r(g.coordinates)};}
+function keep(p){return true;}
+function slim(p){return {n:p.buld_nm||'',dc:p.buld_nm_dc||'',f:+p.gro_flo_co||0,u:+p.und_flo_co||0,rd:p.rd_nm||'',no:p.buld_no||'',id:p.bd_mgt_sn||''};}
+async function run(){
+  if(!window.VWORLD_KEY){log.textContent='vworld-key.js에 브이월드 키가 없습니다.';return;}
+  go.disabled=true; var boxes=[];
+  for(var x=BOX[0];x<BOX[2];x+=SX)for(var y=BOX[1];y<BOX[3];y+=SY){var bx=[x,y,Math.min(x+SX,BOX[2]),Math.min(y+SY,BOX[3])]; boxes.push(bx);}
+  for(var i=0;i<boxes.length;i++){
+    var b=boxes[i].map(function(v){return v.toFixed(5);}).join(',');
+    for(var page=1;page<=10;page++){
+      var j=null;
+      for(var tryN=0;tryN<3&&!j;tryN++){try{j=await jsonp('https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&size=1000&page='+page+
+        '&data=LT_C_SPBD&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=BOX('+b+')&key='+encodeURIComponent(VWORLD_KEY)+'&domain='+encodeURIComponent(location.origin));}catch(e){if(tryN===2){log.textContent='오류: '+e.message+' (구역 '+(i+1)+')';go.disabled=false;return;}}}
+      var r=j&&j.response;
+      if(!r||r.status==='ERROR'){log.textContent='브이월드 오류: '+((r&&r.error&&(r.error.text||r.error.code))||'알 수 없음');go.disabled=false;return;}
+      if(r.status==='NOT_FOUND') break;
+      (r.result.featureCollection.features||[]).forEach(function(f){var p=f.properties||{},id=p.bd_mgt_sn||JSON.stringify(f.geometry.coordinates).slice(0,80);
+        if(seen[id]) return; var c0=f.geometry.coordinates; while(typeof c0[0][0]!=='number') c0=c0[0]; var cx=c0[0][0],cy=c0[0][1];  seen[id]=1; out.push({p:slim(p),g:round(f.geometry)});});
+      if(page>=(+(r.page&&r.page.total)||1)) break;
+    }
+    bar.style.width=((i+1)/boxes.length*100).toFixed(1)+'%'; log.textContent='구역 '+(i+1)+' / '+boxes.length+' · 건물 '+out.length+'개';
+  }
+  var blob=new Blob([JSON.stringify({made:new Date().toISOString(),box:BOX,layer:'LT_C_SPBD',stations:ST,radius:R,count:out.length,buildings:out})],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bundang-buildings.json'; document.body.appendChild(a); a.click();
+  log.textContent='끝났습니다. 건물 '+out.length+'개를 bundang-buildings.json 으로 저장했습니다. 이 파일을 Claude 채팅에 올려 주세요.'; go.disabled=false; go.textContent='다시 받기';
+}
+go.addEventListener('click',run);
+</script>
+</body>
+</html>
