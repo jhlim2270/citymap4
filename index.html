@@ -245,6 +245,93 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .embed #labels span.main{background:#141414;color:#f6f5f1;border-color:#141414}
 @media (min-width:760px){.embed .hint{bottom:118px}}@media (min-width:1180px){.embed .hint{bottom:66px}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<style id="corp">
+:root{--ink:#18212d;--ink-dim:#5d6878;--panel:#ffffff;--line:#d8dde5;--soft:#f3f5f8;--hair:#e8ebf0;--acc:#1b3f73;--acc2:#2563c9;--acc-ink:#ffffff;--hl:#eaf1fd;--bg:#f4f6f9;
+  --r:10px;--rs:6px;--sh:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.10);--sh2:0 1px 2px rgba(16,24,40,.08);
+  --font:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif;--mono:var(--font)}
+body,button,select,input{font-family:var(--font)}
+body{font-feature-settings:"tnum" 1;letter-spacing:-.005em}
+button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+/* 카드 공통 */
+.vp,.lp,.hp,.bp{background:var(--panel)!important;color:var(--ink);border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important}
+.vp-head,.hp-head,.bp-head{border-bottom:1px solid var(--hair)!important}
+.lp-body{border-top:1px solid var(--hair)!important}
+.vp-px,.vp-tr,.hp-src{border-top:1px solid var(--hair)!important}
+.vp-k{font:600 11.5px var(--font)!important;letter-spacing:0!important;text-transform:none!important;color:var(--acc)!important}
+.hp-head>.vp-k{display:none}
+.vp h1{font-size:20px;font-weight:700;letter-spacing:-.025em}
+.hp h2,.bp h2,.lp h2{font-weight:700!important;letter-spacing:-.02em}
+.lp h2{font-size:14.5px}
+.vp-sum,.vp-note,.hp-n,.hp-src,.lp-tst{color:var(--ink-dim)}
+.vp-f>span,.vp-f>label{font-size:12px;font-weight:600;color:var(--ink-dim)}
+/* 버튼·입력 */
+.vp-tog{border:1px solid var(--line)!important;border-radius:var(--rs)!important;background:var(--panel)!important;color:var(--ink)!important;font-weight:600!important;font-size:12.5px}
+.vp-tog:hover{background:var(--soft)!important}
+.vp-help[aria-expanded="true"]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.vp select,.tr-f select,.tr-f input{border:1px solid var(--line)!important;border-radius:var(--rs)!important;background-color:var(--panel)!important;color:var(--ink)!important;font-weight:500!important;
+  background-image:linear-gradient(45deg,transparent 50%,#5d6878 50%),linear-gradient(135deg,#5d6878 50%,transparent 50%)!important}
+.tr-f input{background-image:none!important}
+.vp select:focus,.tr-f select:focus,.tr-f input:focus{outline:none;border-color:var(--acc2)!important;box-shadow:0 0 0 3px rgba(37,99,201,.15)}
+.vp-floor button{border:1px solid var(--line)!important;border-radius:var(--rs)!important;background:var(--panel)!important}
+.vp-floor button:hover{background:var(--soft)!important}
+.vp-floor input{accent-color:var(--acc)}
+.vp-floor output{font:700 17px var(--font)!important;color:var(--acc)}
+.vp-dir button,.px-chips button{border:1px solid var(--line)!important;border-radius:var(--rs)!important;background:var(--panel)!important;color:var(--ink)!important;font-family:var(--font)!important}
+.vp-dir button[aria-pressed="true"],.px-chips button[aria-pressed="true"]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.vp-go{background:var(--acc)!important;color:#fff!important;border:0!important;border-radius:8px!important;box-shadow:var(--sh2)!important;font-weight:700}
+.vp-go:hover{background:#163563!important}
+.vp-go:active{transform:none!important}
+.viewing .vp-go{background:var(--panel)!important;color:var(--acc)!important;border:1px solid var(--acc)!important}
+.px-seg,.bp-seg{border:1px solid var(--line)!important;border-radius:8px!important;overflow:hidden;background:var(--soft)!important;padding:2px;gap:2px}
+.px-seg button,.bp-seg button{border:0!important;border-radius:6px!important;background:transparent!important;color:var(--ink-dim)!important;font-weight:600}
+.px-seg button[aria-pressed="true"],.bp-seg button[aria-pressed="true"]{background:var(--panel)!important;color:var(--acc)!important;box-shadow:var(--sh2)}
+/* 표·그래프 */
+.px-list{border:1px solid var(--line)!important;border-radius:8px!important;overflow:hidden}
+.px-r{border-top:1px solid var(--hair)!important}
+.px-r:first-child{border-top:0!important}
+.px-d,.px-v,.tr-ch{font-family:var(--font)!important;font-variant-numeric:tabular-nums}
+.px-v{font-weight:700;color:var(--ink)}
+.px-sum b{color:var(--acc)!important}
+.px-r.near{background:var(--hl)!important}
+.tr-t{font:600 11.5px var(--font)!important;letter-spacing:0!important;color:var(--ink-dim)!important}
+.tr-svg{border:1px solid var(--line)!important;border-radius:8px;background:#fbfcfd!important}
+.tr-svg text{font:500 9.5px var(--font)!important;fill:#7a8494!important}
+.tr-svg [stroke="#141414"]{stroke:var(--acc)}.tr-svg [fill="#e4e2dc"]{fill:#c9d8ef}
+.tr-svg [fill="#141414"],.tr-svg [fill="#111"]{fill:var(--acc)}
+/* 지도 표시 패널 */
+.lp-g{font:600 11.5px var(--font)!important;letter-spacing:0!important;color:var(--ink-dim)!important}
+.lp-body button{font-size:13px;color:var(--ink);border-radius:6px;padding:4px 6px!important;margin:0 -6px}
+.lp-body button:hover{background:var(--soft)}
+.lp-body button::before{width:16px!important;height:16px!important;border:1.5px solid #b7c0cc!important;border-radius:4px;background:var(--panel)!important}
+.lp-body button[aria-pressed="true"]::before{background:var(--acc)!important;border-color:var(--acc)!important;box-shadow:none!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-size:100%!important}
+.lp-body .sw{width:11px;height:11px;border:0!important;border-radius:3px}
+/* 사용법 */
+.hp h3{font-weight:700!important}
+.hp h3 i{font:700 10.5px var(--font)!important;border:0!important;background:var(--acc);color:#fff;border-radius:4px;padding:1px 6px!important}
+.hp-t th{font:600 11px var(--font)!important;letter-spacing:0!important;border-bottom:1px solid var(--line)!important}
+.hp kbd{font:600 11px var(--font)!important;border:1px solid var(--line)!important;border-bottom-width:2px!important;border-radius:4px;background:var(--soft)!important}
+.hp mark{background:var(--hl)!important;color:var(--acc);border-radius:3px}
+/* 아래 막대 */
+.seg{background:rgba(255,255,255,.96)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--sh)!important;padding:3px!important;gap:2px;backdrop-filter:blur(6px)}
+.seg button{border:0!important;border-radius:7px!important;color:var(--ink)!important;font-weight:500;font-size:13px}
+.seg button+button{border-left:0!important}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed="true"]{background:var(--acc)!important;color:#fff!important;font-weight:600}
+.pill{background:rgba(255,255,255,.96)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:10px!important;box-shadow:var(--sh)!important;font-weight:500;font-size:13px}
+.pill:active{transform:none!important}
+.pill[aria-pressed="true"]{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+.ptoast,.viewing .hint{border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:var(--sh)!important}
+/* 지도 위 이름표 */
+#labels span{background:rgba(255,255,255,.95)!important;color:var(--ink)!important;border:1px solid #c9d1dc!important;border-radius:5px!important;font-weight:600!important;box-shadow:0 1px 3px rgba(16,24,40,.12)!important}
+#labels span.dong{background:rgba(255,255,255,.9)!important;border-color:#d3d9e2!important;font-weight:500!important}
+#labels span.main{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+/* 임베드(아티팩트) 모드도 같게 */
+.embed .seg,.embed .pill{border-radius:10px!important}
+@media (max-width:760px){.lp{box-shadow:var(--sh)!important}}
+</style>
 </head>
 <body>
 <div id="stage" aria-label="동판교/분당 국토부 실거래가 지도. 끌어서 돌리고, 두 손가락이나 휠로 확대합니다."></div>
