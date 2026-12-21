@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>분당 수내 파크타운 3D 모형</title>
-<meta name="claude:search" content="분당 수내동 파크타운과 주변 단지, 중앙공원, 탄천과 지하철 노선을 3D 모형으로 옮기고, 단지와 동, 층, 창 방향을 고르면 그 층 창가에서 보이는 조망을 미리 보는 부동산 조망 지도 시제품. 건물을 눌러 동과 층을 고르고 낮, 노을, 밤 조명으로 바꿔 볼 수 있고, 단지별 최근 실거래가를 층과 면적별로 보여 준다. 층별 뷰, 아파트 조망 시뮬레이션.">
+<meta name="claude:search" content="분당 수내동 파크타운과 주변 단지, 중앙공원, 탄천과 지하철 노선을 3D 모형으로 옮기고, 단지와 동, 층, 창 방향을 고르면 그 층 창가에서 보이는 조망을 미리 보는 부동산 조망 지도 시제품. 건물을 눌러 동과 층을 고르고 낮, 노을, 밤 조명으로 바꿔 볼 수 있고, 단지별 최근 실거래가와 지적도 필지 경계를 보여 준다. 층별 뷰, 아파트 조망 시뮬레이션.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -151,7 +151,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <button class="pill" id="names" aria-pressed="true">이름표</button>
   <button class="pill" id="under" aria-pressed="false">지하 보기</button>
   <button class="pill" id="city" aria-pressed="true">주변 건물</button>
+  <button class="pill" id="parcels" aria-pressed="false">지적도</button>
 </nav>
+<script src="vworld-key.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -1131,6 +1133,53 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   pxBox.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return;
     if(b.dataset.m){pxMode=b.dataset.m; pxArea=0; pxDraw();} else if(b.dataset.a!=null){pxArea=+b.dataset.a; pxDraw();}});
   pxReady=true; pxDraw();
+
+  // ---------- 지적도: VWorld 연속지적도 parcel lines, asked for by the visitor's own browser ----------
+  // VWorld does not answer servers abroad (the relay runs in Cloudflare's overseas data centres), so the page calls VWorld
+  // directly with the site's VWorld key (public in vworld-key.js; VWorld only accepts it from www.citymap4.com). Model metres are tied to latitude and
+  // longitude by a fit to four subway stations (10-40 m off at the stations), so the lines can sit slightly askew.
+  var GEO={lat0:37.3785528,lon0:127.114275,kx:88459.54,ky:110950,cr:0.73088096,ci:0.66920350,tr:581.64499,ti:-751.59954};
+  function toModel(lon,lat){var E=(lon-GEO.lon0)*GEO.kx-GEO.tr,N=(lat-GEO.lat0)*GEO.ky-GEO.ti,d=GEO.cr*GEO.cr+GEO.ci*GEO.ci;
+    return [(E*GEO.cr+N*GEO.ci)/d,-(N*GEO.cr-E*GEO.ci)/d];}
+  function toGeo(x,z){var ur=x,ui=-z,E=GEO.cr*ur-GEO.ci*ui+GEO.tr,N=GEO.cr*ui+GEO.ci*ur+GEO.ti; return [GEO.lon0+E/GEO.kx,GEO.lat0+N/GEO.ky];}
+  var parcelBtn=el('parcels'), parcelGrp=new THREE.Group(), parcelOn=false, parcelTiles={}, vkey=null,
+      parcelMat=new THREE.LineBasicMaterial({color:L(0xffd84d),transparent:true,opacity:.9});
+  parcelGrp.visible=false; scene.add(parcelGrp);
+  function parcelState(t,tip){parcelBtn.textContent=t; parcelBtn.title=tip||'';}
+  function jsonp(u){return new Promise(function(res,rej){var cb='__vw'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),
+      tm=setTimeout(function(){end();rej(new Error('시간 초과'));},15000);
+    function end(){clearTimeout(tm);try{delete window[cb];}catch(e){window[cb]=undefined;} s.remove();}
+    window[cb]=function(j){end();res(j);}; s.onerror=function(){end();rej(new Error('불러오기 실패'));}; s.src=u+'&callback='+cb; document.head.appendChild(s);});}
+  // the key lives in vworld-key.js beside the page (window.VWORLD_KEY), a file the site owner adds to the repository
+  function getKey(){vkey=vkey||window.VWORLD_KEY; return vkey?Promise.resolve(vkey):Promise.reject(new Error('vworld-key.js에 브이월드 키가 없습니다'));}
+  function drawParcels(feats){var pos=[];
+    feats.forEach(function(f){var g=f.geometry||{}, polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+      polys.forEach(function(poly){poly.forEach(function(ring){
+        var pts=ring.map(function(c){return toModel(c[0],c[1]);});
+        for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8));
+          for(var k=0;k<n;k++){var x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n;
+            pos.push(x0,H(x0,z0)+.9,z0,x1,H(x1,z1)+.9,z1);}}});});});
+    if(!pos.length) return; var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    var m=new THREE.LineSegments(geo,parcelMat); m.renderOrder=4; parcelGrp.add(m);}
+  // one 600 m tile around the point the camera looks at; neighbours load as the view moves
+  function loadTile(){var t=controls.target,cx=Math.round(t.x/600),cz=Math.round(t.z/600),id=cx+','+cz; if(parcelTiles[id]) return; parcelTiles[id]='load';
+    var x0=cx*600-330,x1=cx*600+330,z0=cz*600-330,z1=cz*600+330,cs=[toGeo(x0,z0),toGeo(x1,z0),toGeo(x1,z1),toGeo(x0,z1)],
+        lo=cs.map(function(c){return c[0];}),la=cs.map(function(c){return c[1];}),
+        box=[Math.min.apply(null,lo),Math.min.apply(null,la),Math.max.apply(null,lo),Math.max.apply(null,la)].map(function(v){return v.toFixed(5);}).join(',');
+    parcelState('지적도 …','필지 경계를 불러오는 중');
+    getKey().then(function(key){var feats=[];
+      function page(p){return jsonp('https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&size=1000&page='+p+
+          '&data=LP_PA_CBND_BUBUN&geometry=true&attribute=false&crs=EPSG:4326&geomFilter=BOX('+box+')&key='+encodeURIComponent(key)+'&domain='+encodeURIComponent(location.origin)).then(function(j){
+        var r=j&&j.response; if(!r||r.status==='ERROR') throw new Error((r&&r.error&&(r.error.text||r.error.code))||'브이월드 오류');
+        if(r.status==='NOT_FOUND') return; ((r.result&&r.result.featureCollection&&r.result.featureCollection.features)||[]).forEach(function(f){feats.push(f);});
+        if(p<Math.min(5,+(r.page&&r.page.total)||1)) return page(p+1);});}
+      return page(1).then(function(){drawParcels(feats); parcelTiles[id]='ok'; parcelState('지적도','브이월드 연속지적도 · 위치는 수십 m 어긋날 수 있습니다');});
+    }).catch(function(e){delete parcelTiles[id]; parcelOff(); parcelState('지적도 (오류)','지적도를 불러오지 못했습니다: '+e.message+' · www.citymap4.com 에서만 동작합니다'); console.warn('지적도',e);});
+  }
+  var parcelTimer=null;
+  function parcelOff(){parcelOn=false; parcelGrp.visible=false; parcelBtn.setAttribute('aria-pressed','false'); clearInterval(parcelTimer);}
+  parcelBtn.addEventListener('click',function(){if(parcelOn){parcelOff(); parcelState('지적도'); return;}
+    parcelOn=true; parcelGrp.visible=true; parcelBtn.setAttribute('aria-pressed','true'); loadTile(); parcelTimer=setInterval(function(){if(parcelOn) loadTile();},1200);});
 
   // keep the chosen block, floor and view across a reload of the page
   function startView(d){d=d||{}; var D=DONGS[d.id]||DONGS['114']||DONGS[Object.keys(DONGS)[0]];
