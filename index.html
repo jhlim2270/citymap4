@@ -153,10 +153,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <button class="pill" id="under" aria-pressed="false">지하 보기</button>
   <button class="pill" id="city" aria-pressed="true">주변 건물</button>
   <button class="pill" id="parcels" aria-pressed="false">지적도</button>
+  <button class="pill" id="topview">위에서 보기</button>
 </nav>
 <script src="vworld-key.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
 <script>
 (function(){
   var stage=document.getElementById('stage');
@@ -1144,7 +1148,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     return [(E*GEO.cr+N*GEO.ci)/d,-(N*GEO.cr-E*GEO.ci)/d];}
   function toGeo(x,z){var ur=x,ui=-z,E=GEO.cr*ur-GEO.ci*ui+GEO.tr,N=GEO.cr*ui+GEO.ci*ur+GEO.ti; return [GEO.lon0+E/GEO.kx,GEO.lat0+N/GEO.ky];}
   var parcelBtn=el('parcels'), parcelGrp=new THREE.Group(), parcelOn=false, parcelTiles={}, vkey=null,
-      parcelMat=new THREE.LineBasicMaterial({color:L(0xffd84d),transparent:true,opacity:.9});
+      parcelMat=new THREE.LineBasicMaterial({color:L(0xffd84d),transparent:true,opacity:.9}),
+      fatOK=!!(THREE.LineSegments2&&THREE.LineSegmentsGeometry&&THREE.LineMaterial),
+      fatMat=fatOK?new THREE.LineMaterial({color:0xffd84d,linewidth:3.2,transparent:true,opacity:.95}):null;
+  function fatRes(){if(fatMat) fatMat.resolution.set(stage.clientWidth||innerWidth,stage.clientHeight||innerHeight);} fatRes(); window.addEventListener('resize',fatRes);
   parcelGrp.visible=false; scene.add(parcelGrp);
   var ptoast=document.createElement('p'); ptoast.className='ptoast'; ptoast.setAttribute('role','status'); document.body.appendChild(ptoast);
   function parcelState(t,tip){parcelBtn.textContent=t; parcelBtn.title=tip||''; ptoast.textContent=tip||''; ptoast.style.display=tip?'block':'none';
@@ -1162,8 +1169,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
         for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8));
           for(var k=0;k<n;k++){var x0=a[0]+(b[0]-a[0])*k/n,z0=a[1]+(b[1]-a[1])*k/n,x1=a[0]+(b[0]-a[0])*(k+1)/n,z1=a[1]+(b[1]-a[1])*(k+1)/n;
             pos.push(x0,H(x0,z0)+.9,z0,x1,H(x1,z1)+.9,z1);}}});});});
-    if(!pos.length) return; var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    var m=new THREE.LineSegments(geo,parcelMat); m.renderOrder=4; parcelGrp.add(m);}
+    if(!pos.length) return; var m;
+    if(fatOK){var fg=new THREE.LineSegmentsGeometry(); fg.setPositions(pos); m=new THREE.LineSegments2(fg,fatMat);}
+    else{var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); m=new THREE.LineSegments(geo,parcelMat);}
+    m.renderOrder=4; m.frustumCulled=false; parcelGrp.add(m);}
   // one 600 m tile around the point the camera looks at; neighbours load as the view moves
   function loadTile(){var t=controls.target,cx=Math.round(t.x/600),cz=Math.round(t.z/600),id=cx+','+cz; if(parcelTiles[id]) return; parcelTiles[id]='load';
     var x0=cx*600-330,x1=cx*600+330,z0=cz*600-330,z1=cz*600+330,cs=[toGeo(x0,z0),toGeo(x1,z0),toGeo(x1,z1),toGeo(x0,z1)],
@@ -1180,6 +1189,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
         parcelState('지적도',feats.length?'필지 '+feats.length+'개를 그렸습니다 · 노란 선 · 위치는 수십 m 어긋날 수 있습니다':'브이월드가 이 범위의 필지를 0개 돌려줬습니다');});
     }).catch(function(e){delete parcelTiles[id]; parcelOff(); parcelState('지적도 (오류)','지적도를 불러오지 못했습니다: '+e.message+' · www.citymap4.com 에서만 동작합니다'); console.warn('지적도',e);});
   }
+  var topBtn=el('topview');
+  topBtn.addEventListener('click',function(){if(viewing) exitView(); setSpin(false); markView('');
+    var t=controls.target.clone(), g=H(t.x,t.z), o=toGeo(t.x,t.z), n=toModel(o[0],o[1]+.001), nx=n[0]-t.x, nz=n[1]-t.z, nl=Math.hypot(nx,nz)||1,
+        h=(stage.clientWidth<stage.clientHeight?900:1250), to=new THREE.Vector3(t.x,g,t.z), cp=new THREE.Vector3(t.x-nx/nl*.5,g+h,t.z-nz/nl*.5);
+    if(reduce){controls.target.copy(to); camera.position.copy(cp); controls.update();}
+    else fly={t0:performance.now(),dur:1100,from:controls.target.clone(),to:to,cf:camera.position.clone(),ct:cp};
+    setOpen(false); if(!parcelOn) parcelBtn.click();});
   var parcelTimer=null;
   function parcelOff(){parcelOn=false; parcelGrp.visible=false; parcelBtn.setAttribute('aria-pressed','false'); clearInterval(parcelTimer);}
   parcelBtn.addEventListener('click',function(){if(parcelOn){parcelOff(); parcelState('지적도'); return;}
