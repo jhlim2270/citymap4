@@ -29,7 +29,7 @@ export default {
     if (!/^\d{5}$/.test(lawd) || !/^\d{6}$/.test(ym)) return json({ error: 'lawd(5자리 숫자)와 ym(예: 202611)을 넣어 주세요' }, 400);
     if (!env.DATA_GO_KR_KEY) return json({ error: 'Cloudflare에 비밀 값 DATA_GO_KR_KEY가 없습니다' }, 500);
 
-    const cache = caches.default, ck = new Request('https://cache.citymap4/' + kind + '/' + lawd + '/' + ym);
+    const cache = caches.default, ck = new Request('https://cache.citymap4/v2/' + kind + '/' + lawd + '/' + ym);
     const hit = await cache.match(ck);
     if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(origin))) r.headers.set(k, v); return r; }
 
@@ -47,6 +47,7 @@ export default {
           apt: tag(x, 'aptNm'), umd: tag(x, 'umdNm'), jibun: tag(x, 'jibun'),
           area: num(tag(x, 'excluUseAr')), floor: num(tag(x, 'floor')), built: num(tag(x, 'buildYear')),
           date: tag(x, 'dealYear') + '-' + tag(x, 'dealMonth').padStart(2, '0') + '-' + tag(x, 'dealDay').padStart(2, '0'),
+          road: tag(x, 'roadNm') || tag(x, 'roadnm'), rbon: tag(x, 'roadNmBonbun') || tag(x, 'roadnmbonbun'),
         };
         if (kind === 'trade')
           items.push({ ...base, price: num(tag(x, 'dealAmount')), aptDong: tag(x, 'aptDong'), cancelled: !!tag(x, 'cdealType'), via: tag(x, 'dealingGbn') });
