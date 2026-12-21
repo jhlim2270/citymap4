@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건축물대장 받기</title>
+<style>
+body{margin:0;background:#f6f5f1;color:#141414;font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;display:flex;justify-content:center;padding:32px 16px}
+main{max-width:640px;width:100%;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:22px}p{margin:0;color:#555}
+button{font:inherit;font-weight:700;border:1.5px solid #141414;padding:12px 18px;background:#141414;color:#fffefb;cursor:pointer;min-height:46px;box-shadow:3px 3px 0 #9a9893}
+button:disabled{opacity:.5;cursor:default}
+.bar{height:10px;border:1.5px solid #141414;background:#fffefb}.bar i{display:block;height:100%;width:0;background:#141414}
+#log{font-variant-numeric:tabular-nums;color:#141414}
+</style>
+</head>
+<body>
+<main>
+  <h1>건축물대장 받기 (분당구)</h1>
+  <p>분당구 18개 법정동의 건축물대장 표제부(건물별 지상 층수, 주용도, 건물명, 동 이름)를 citymap4 서버를 거쳐 받아 파일 하나로 저장합니다. 몇 분 걸려요. 끝나면 받아진 bldreg.json 파일을 Claude 채팅에 올려 주세요.</p>
+  <button type="button" id="go">받기 시작</button>
+  <div class="bar"><i id="bar"></i></div>
+  <p id="log">아직 시작하지 않았습니다.</p>
+</main>
+<script>
+var API='https://citymap4-api.a01092721729.workers.dev', BJ=['10100','10200','10300','10400','10500','10600','10700','10800','10900','11000','11100','11200','11300','11400','11500','11600','11700','11800'];
+var log=document.getElementById('log'), bar=document.getElementById('bar'), go=document.getElementById('go');
+async function get(bj,page){for(var t=0;t<3;t++){try{var r=await fetch(API+'/bld?sigungu=41135&bjdong='+bj+'&page='+page); var j=await r.json(); if(j.error) throw new Error(j.error+' '+(j.msg||'')); return j;}catch(e){if(t===2) throw e; await new Promise(function(r){setTimeout(r,1500);});}}}
+go.addEventListener('click',async function(){go.disabled=true; var out={}, n=0;
+  try{for(var i=0;i<BJ.length;i++){var bj=BJ[i], page=1, got=[];
+      while(true){var j=await get(bj,page); got=got.concat(j.items||[]); log.textContent=BJ.length+'개 동 중 '+(i+1)+'번째 · '+got.length+' / '+j.total+'건'; if(got.length>=j.total||!(j.items||[]).length||page>=50) break; page++;}
+      out[bj]=got; n+=got.length; bar.style.width=((i+1)/BJ.length*100).toFixed(1)+'%';}
+  }catch(e){log.textContent='오류: '+e.message+' — 서버 코드를 새로 붙여넣고 Deploy 했는지, 건축HUB 활용신청이 승인됐는지 확인해 주세요.'; go.disabled=false; return;}
+  var blob=new Blob([JSON.stringify({made:new Date().toISOString(),sigungu:'41135',count:n,dongs:out})],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bldreg.json'; document.body.appendChild(a); a.click();
+  log.textContent='끝났습니다. 건물 '+n+'건을 bldreg.json 으로 저장했습니다. 이 파일을 Claude 채팅에 올려 주세요.'; go.disabled=false; go.textContent='다시 받기';});
+</script>
+</body>
+</html>

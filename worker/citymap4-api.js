@@ -6,6 +6,7 @@
 //   /rh-trade, /rh-rent           연립다세대(빌라) 매매·전월세
 //   /sh-trade, /sh-rent           단독·다가구 매매·전월세
 //   /silv                         아파트 분양권·입주권 전매
+//   /bld?sigungu=41135&bjdong=10300&page=1   건축물대장 표제부(건물별 층수·용도·이름), 한 번에 1000건
 //   /parcel?bbox=127.105,37.375,127.110,37.379  브이월드 연속지적도 필지 경계 (경도·위도 범위, 한 번에 약 2 km 안쪽)
 // lawd: 법정동 시군구 코드 5자리(41135 = 성남시 분당구), ym: 계약 연월. 실거래가는 6시간, 지적도는 7일 동안 저장해 두고 다시 씁니다.
 // 브이월드 키는 비밀 값 VWORLD_KEY로 넣습니다. 키를 발급받을 때 등록한 주소(www.citymap4.com)로 요청합니다.
@@ -36,6 +37,7 @@ export default {
 
     const kind = url.pathname.replace(/^\/+|\/+$/g, '');
     if (kind === 'parcel') return parcel(url, env, ctx, json, origin, req.cf);
+    if (kind === 'bld') return bld(url, env, ctx, json, origin);
     const lawd = url.searchParams.get('lawd') || '41135', ym = url.searchParams.get('ym') || '';
     if (!SRC[kind]) return json({ error: '주소는 ' + Object.keys(SRC).map((k) => '/' + k).join(', ') + ' 중 하나입니다. 예: /trade?lawd=41135&ym=202611' }, 404);
     if (!/^\d{5}$/.test(lawd) || !/^\d{6}$/.test(ym)) return json({ error: 'lawd(5자리 숫자)와 ym(예: 202611)을 넣어 주세요' }, 400);
@@ -112,3 +114,28 @@ async function parcel(url, env, ctx, json, origin, cf) {
   return out;
 }
 
+
+// 건축HUB 건축물대장 표제부: 법정동 하나의 건물을 1000건씩 돌려줍니다. 30일 동안 저장해 두고 다시 씁니다.
+async function bld(url, env, ctx, json, origin) {
+  const sg = url.searchParams.get('sigungu') || '41135', bj = url.searchParams.get('bjdong') || '', page = +(url.searchParams.get('page') || 1);
+  if (!/^\d{5}$/.test(sg) || !/^\d{5}$/.test(bj) || !(page >= 1 && page <= 50)) return json({ error: 'sigungu(5자리), bjdong(5자리), page(1~50)를 넣어 주세요' }, 400);
+  if (!env.DATA_GO_KR_KEY) return json({ error: 'Cloudflare에 비밀 값 DATA_GO_KR_KEY가 없습니다' }, 500);
+  const cache = caches.default, ck = new Request('https://cache.citymap4/bld1/' + sg + '/' + bj + '/' + page);
+  const hit = await cache.match(ck);
+  if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(origin))) r.headers.set(k, v); return r; }
+  const q = 'https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo?serviceKey=' + encodeURIComponent(env.DATA_GO_KR_KEY) +
+    '&sigunguCd=' + sg + '&bjdongCd=' + bj + '&numOfRows=1000&pageNo=' + page;
+  const res = await fetch(q), txt = await res.text(), code = tag(txt, 'resultCode');
+  if (!res.ok || (code && !/^0+$/.test(code)) || (!code && !/<items/.test(txt)))
+    return json({ error: '공공데이터포털이 오류를 돌려줬습니다', code, msg: tag(txt, 'resultMsg') || tag(txt, 'returnAuthMsg') || String(res.status) }, 502);
+  const items = [];
+  for (const m of txt.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const x = m[1];
+    items.push({ plat: tag(x, 'platGbCd'), bun: tag(x, 'bun'), ji: tag(x, 'ji'), name: tag(x, 'bldNm'), dong: tag(x, 'dongNm'),
+      main: tag(x, 'mainAtchGbCdNm'), purps: tag(x, 'mainPurpsCdNm'), etc: tag(x, 'etcPurps'), grnd: num(tag(x, 'grndFlrCnt')), ugrnd: num(tag(x, 'ugrndFlrCnt')),
+      heit: num(tag(x, 'heit')), area: num(tag(x, 'archArea')), hhld: num(tag(x, 'hhldCnt')), ho: num(tag(x, 'hoCnt')), use: tag(x, 'useAprDay'), road: tag(x, 'newPlatPlc') });
+  }
+  const out = json({ sigungu: sg, bjdong: bj, page, total: num(tag(txt, 'totalCount')) || 0, count: items.length, items }, 200, { 'Cache-Control': 'public, max-age=2592000' });
+  ctx.waitUntil(cache.put(ck, out.clone()));
+  return out;
+}
