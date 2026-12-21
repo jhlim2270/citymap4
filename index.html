@@ -1774,7 +1774,10 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   function tMerge(list,col){var pos=[];
     list.forEach(function(g){var n=g.index?g.toNonIndexed():g, a=n.attributes.position.array; for(var i=0;i<a.length;i++) pos.push(a[i]); g.dispose();});
     var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals();
-    var C=new THREE.Color(col), m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:C,emissive:C.clone().multiplyScalar(.45),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+    // 조명 영향을 받지 않는 진한 색: 옥상은 원색, 벽은 방향에 따라 조금씩 어둡게 해 입체감만 남긴다
+    var nr=geo.attributes.normal.array, cl=new Float32Array(nr.length); for(var i=0;i<nr.length;i+=3){var ny=nr[i+1], k=ny>.6?1:(.68+.2*Math.abs(nr[i])+.08*nr[i+2]); cl[i]=cl[i+1]=cl[i+2]=k;}
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));
+    var C=new THREE.Color(col), m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:C,vertexColors:true,toneMapped:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     m.renderOrder=3; m.castShadow=false; m.receiveShadow=true; return m;}
   // 그 유형 건물 전체(바닥~옥상)를 진한 색으로 감싼다: 멀리서도 한눈에 보이게
   function tShell(p,top){var g2=grow(p,1.03), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
