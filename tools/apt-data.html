@@ -20,15 +20,15 @@ button:disabled{opacity:.5;cursor:default}
 <body>
 <main>
   <h1>아파트 건물 데이터 받기</h1>
-  <p>정자·서현·수내·이매동 일대의 건물 윤곽, 건물명, 동 번호, 층수를 브이월드에서 받아 파일 하나로 저장합니다. 받은 파일을 Claude 채팅에 올려 주세요.</p>
+  <p>정자·구미·이매·수내·서현·백현·삼평동 일대의 건물 윤곽, 건물명, 동 번호, 층수를 브이월드에서 받아 파일 하나로 저장합니다. 받은 파일을 Claude 채팅에 올려 주세요.</p>
   <button type="button" id="go">데이터 받기 시작</button>
   <div class="bar"><i id="bar"></i></div>
   <p id="log">아직 시작하지 않았습니다.</p>
 </main>
 <script>
-// VWorld 도로명주소 건물(LT_C_SPBD) for 정자·서현·수내·이매 and their edges, in small boxes, one request at a time.
+// VWorld 도로명주소 건물(LT_C_SPBD) for 정자·구미·이매·수내·서현·백현·삼평 and their edges, in small boxes, one request at a time.
 // Keeps buildings of 5 floors or more, or whose name says 아파트·마을·단지, with all their attributes.
-var BOX=[127.094,37.352,127.146,37.403], SX=.006, SY=.005, out=[], seen={};
+var BOX=[127.090,37.330,127.146,37.412], SX=.006, SY=.005, out=[], seen={};
 var log=document.getElementById('log'), bar=document.getElementById('bar'), go=document.getElementById('go');
 function jsonp(u){return new Promise(function(res,rej){var cb='__vw'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script'),
   tm=setTimeout(function(){end();rej(new Error('시간 초과'));},20000);
