@@ -1763,9 +1763,9 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   function tMerge(list,col){var pos=[];
     list.forEach(function(g){var n=g.index?g.toNonIndexed():g, a=n.attributes.position.array; for(var i=0;i<a.length;i++) pos.push(a[i]); g.dispose();});
     var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals();
-    var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.78,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); m.renderOrder=3; return m;}
+    var m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.93,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); m.renderOrder=3; return m;}
   // a coloured roof and a 4 m band round the top of each building of the type
-  function tShell(p,top){var w=walls(grow(p,1.015),top-4,top+.6,null), c=cap(grow(p,1.015),top+.6,null), g=[w.geometry,c.geometry]; return g;}
+  function tShell(p,top){var w=walls(grow(p,1.02),top-7,top+.7,null), c=cap(grow(p,1.02),top+.7,null), g=[w.geometry,c.geometry]; return g;}
   function tClassify(sets){var cls={apt:[],mix:[],offi:[],villa:[],house:[],shop:[]};
     OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')) cls.apt.push({p:b.poly,top:b.top});});
     Object.keys(STB).forEach(function(k){STB[k].forEach(function(b){if(!b.j) return; var top=b.top||(b.top=bTop(b)), key=b.j, n=b.n||'', t;
