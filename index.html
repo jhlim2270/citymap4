@@ -185,6 +185,24 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (min-width:761px){.vp{max-height:calc(100% - 150px)}.hp{max-height:calc(100% - 150px)}}
 @media (min-width:1500px){.vp,.hp{max-height:calc(100% - 100px)}}
 @media (min-width:761px) and (max-width:1100px){.hp{left:auto;right:16px;max-width:calc(100% - 360px)}}
+
+/* label switches: a small card on the right that folds to its title */
+.lp{position:fixed;right:16px;top:16px;width:214px;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;z-index:4;font-size:13px;animation:rise .5s var(--e) .1s both}
+.lp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lp h2{margin:0;font-size:15px;font-weight:900;letter-spacing:-.02em}
+.lp-body{display:flex;flex-direction:column;gap:2px;margin-top:8px;border-top:1.5px solid var(--ink);padding-top:4px}
+.lp.closed .lp-body{display:none}
+.lp-g{margin:8px 0 0;font:700 10.5px var(--mono);letter-spacing:.08em;color:var(--ink-dim)}
+.lp-body button{display:flex;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:4px 0;min-height:32px;font-size:13px;cursor:pointer;flex-wrap:wrap}
+.lp-body button::before{content:"";flex:none;width:14px;height:14px;box-sizing:border-box;border:1.5px solid var(--ink);background:var(--panel);transition:background .15s}
+.lp-body button[aria-pressed="true"]::before{background:var(--ink);box-shadow:inset 0 0 0 2.5px var(--panel)}
+.lp-body small{color:var(--ink-dim);font-size:11px}
+#names{display:none}
+#labels span.sch{background:#fffefb;color:#141414;border:1px dashed #141414;border-radius:2px;font-size:10.5px}
+#labels span.sub{background:#efede7;color:#141414;border:1px solid rgba(20,20,20,.5);border-radius:2px;font-size:10.5px}
+.viewing .lp{display:none}
+@media (max-width:1100px){.hp:not([hidden])~.lp{display:none}}
+@media (max-width:760px){.lp{top:auto;right:12px;bottom:70px;width:196px;box-shadow:3px 3px 0 var(--ink)}}
 </style>
 <script>if(/[?&]embed/.test(location.search))document.documentElement.className+=" embed";</script>
 <style>
@@ -254,9 +272,20 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
       <li>층을 바꾸면 강조도 바로 바뀌니, 저층·고층 가격 차이를 비교해 보세요.</li></ol>
       <p class="hp-n">줄이 그어진 거래는 해제된 거래예요. 계약 후 30일 안에 신고하므로 최근 한 달 거래는 덜 올라와 있고, 동·호수는 공개되지 않습니다. 호가가 아닌 신고가입니다.</p></div>
     <div class="hp-s"><h3><i>05</i>그 밖의 버튼</h3>
-      <ul><li><b>지적도</b> 필지 경계선 켜고 끄기 · <b>이름표</b> 단지·동 이름 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
+      <ul><li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>학교</b>와 <b>단지 안 구역</b> 같은 세부 이름은 처음엔 꺼져 있습니다. 이 칸도 접을 수 있어요.</li>
+      <li><b>지적도</b> 필지 경계선 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
       <li>패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM, 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
+  </div>
+</section>
+<section class="lp" id="lp" aria-label="지도 표시">
+  <div class="lp-head"><h2>지도 표시</h2><button type="button" class="vp-tog" id="lp-tog" aria-expanded="true" aria-controls="lp-body">접기</button></div>
+  <div class="lp-body" id="lp-body">
+    <p class="lp-g">기본</p>
+    <button type="button" data-k="stn">역</button><button type="button" data-k="apt">아파트 단지 이름</button><button type="button" data-k="dong">동 번호 <small>가까이서</small></button>
+    <button type="button" data-k="bld">주요 건물</button><button type="button" data-k="nat">하천·공원·산</button>
+    <p class="lp-g">세부</p>
+    <button type="button" data-k="sch">학교</button><button type="button" data-k="sub">단지 안 구역 <small>롯데·대림 등</small></button>
   </div>
 </section>
 <p class="hint">한 손가락(마우스 왼쪽)으로 이동 · 두 손가락(오른쪽 버튼)으로 돌리고 기울이기 · 휠·핀치로 확대 · 두 번 탭하면 그곳으로 · 키보드 WASD·QE·RF · 탄천·하천·지하철 노선과 역 위치는 OpenStreetMap, 지형은 Copernicus DEM · 동과 학교 윤곽은 카카오맵 지도와 OpenStreetMap 기여자 자료, 땅의 높낮이는 Copernicus DEM으로 그렸어요 · 외벽과 조경, 주변 풍경은 대략적입니다</p>
@@ -998,18 +1027,28 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   NEWLAB.forEach(function(l){LABELS.push(l);});
   [['분당두산타워',-1593,135,-301],['네이버 1784',-2023,150,117],['KT 본사',-1386,118,746],['HD현대 글로벌R&D센터',-731,116,-1422],['SK U-타워',-1352,105,-410],['금융결제원',-1215,62,-807],['휴맥스',-29,74,-1051]]
     .forEach(function(l){LABELS.push([l[0],l[1],l[2]+Hbase(l[1],l[3]),l[3],1]);});
-  LABELS.push(['내정초등학교',150,26,-20],['내정중학교',-210,26,40],['도담관',108,22,10],['공원 연결 육교',306,14,46]);
+  LABELS.push(['내정초등학교',150,26+H(150,-20),-20],['내정중학교',-210,26+H(-210,40),40]);
+  [['늘푸른초등학교',-2106,185],['늘푸른중학교',-2154,253],['신백현중학교',382,-1846],['성남미금초등학교',-2232,1672],['보평초등학교',1619,-2217],['대덕초등학교',-2388,3231],['서현고등학교',893,-583],['안말초등학교',1953,-1465],['당촌초등학교',868,443],['분당대진고등학교',919,1237]].forEach(function(l){LABELS.push([l[0],l[1],Hbase(l[1],l[2])+26,l[2]]);});
+  LABELS.push(['분당서울대병원',-1471,Hbase(-1471,2311)+60,2311,1]);
   LABELS.forEach(function(l){if(Math.hypot(l[1],l[3])<3000) l[2]+=H(l[1],l[3]);});
   [["미금역", -2444, 1100, 40, 1], ["정자역", -1220, -338, 40, 1], ["수내역", 64, -954, 40, 1], ["서현역", 1163, -948, 40, 1], ["이매역", 2258, -1486, 40, 1], ["판교역", 1095, -2478, 40, 1], ["탄천", -1640, 780, 6, 1], ["탄천", 600, -1290, 6, 1], ["탄천", 2560, -2310, 6, 1], ["운중천", -470, -2910, 6, 1], ["운중천", 1500, -2760, 6, 1], ["금토천", 1225, -3500, 6, 1], ["분당천", 392, -200, 6, 1], ["분당천", 1322, 900, 6, 1]].forEach(function(l){LABELS.push([l[0],l[1],Hbase(l[1],l[2])+l[3],l[2],l[4]]);});
   OWN.forEach(function(b){if(b.name.indexOf('~')<0)LABELS.push([b.name.split('@')[0]+'동',b.c[0],b.top+14,b.c[1],2]);});
-  var labelBox=document.getElementById('labels'), labelEls=LABELS.map(function(l){var e=document.createElement('span');e.textContent=l[0];if(l[4])e.className=l[4]===2?'dong':'main';labelBox.appendChild(e);return e;});
+  // drop the street and footbridge names that only existed around Sunae, and sort every label into a kind
+  var LDROP={'내정로':1,'돌마로':1,'수내로':1,'백현로':1,'도담관':1,'공원 연결 육교':1,'수내역':1};
+  LABELS=LABELS.filter(function(l){return !(LDROP[l[0]]&&!l[4]);});
+  var LSUB={'롯데':1,'대림':1,'서안':1,'삼익':1}, LNAT=/천$|산$|공원$/, LBLD={'분당두산타워':1,'네이버 1784':1,'KT 본사':1,'HD현대 글로벌R&D센터':1,'SK U-타워':1,'금융결제원':1,'휴맥스':1,'분당서울대병원':1};
+  LABELS.forEach(function(l){l[5]=l[4]===2?'dong':/역$/.test(l[0])&&l[4]?'stn':/학교$/.test(l[0])?'sch':LSUB[l[0]]?'sub':LBLD[l[0]]?'bld':LNAT.test(l[0])?'nat':'apt';});
+  var LCAT={stn:1,apt:1,dong:1,bld:1,nat:1,sub:0,sch:0}; try{var lc=JSON.parse(localStorage.getItem('cm4-lab')||'null'); if(lc) Object.keys(LCAT).forEach(function(k){if(k in lc) LCAT[k]=lc[k];});}catch(e){}
+  window.__setLab=function(k,on){LCAT[k]=on?1:0; try{localStorage.setItem('cm4-lab',JSON.stringify(LCAT));}catch(e){} if(!on) labelEls.forEach(function(e,i){if(LABELS[i][5]===k) e.style.display='none';});};
+  window.__labOn=function(k){return !!LCAT[k];};
+  var labelBox=document.getElementById('labels'), labelEls=LABELS.map(function(l){var e=document.createElement('span');e.textContent=l[0];if(l[4])e.className=l[4]===2?'dong':'main';if(l[5]==='sch'||l[5]==='sub')e.className=l[5];labelBox.appendChild(e);return e;});
   var showLabels=true, V=new THREE.Vector3();
   function placeLabels(){
     if(!showLabels)return;
     var w=stage.clientWidth,h=stage.clientHeight;
     for(var i=0;i<LABELS.length;i++){
       V.set(LABELS[i][1],LABELS[i][2],LABELS[i][3]); V.project(camera);
-      var on=V.z<1&&V.z>-1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05&&(LABELS[i][4]!==2||(!viewing&&camera.position.distanceTo(controls.target)<650))&&(LABELS[i][4]!==3||camera.position.distanceTo(controls.target)<1700);
+      var on=LCAT[LABELS[i][5]]&&V.z<1&&V.z>-1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05&&(LABELS[i][4]!==2||(!viewing&&camera.position.distanceTo(controls.target)<650))&&(LABELS[i][4]!==3||camera.position.distanceTo(controls.target)<1700);
       labelEls[i].style.display=on?'block':'none';
       if(on) labelEls[i].style.transform='translate(-50%,-100%) translate('+((V.x+1)/2*w).toFixed(1)+'px,'+((1-V.y)/2*h).toFixed(1)+'px)';
     }
@@ -1528,6 +1567,16 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!hp.hidden){set(false);}});
   var first=true; try{first=localStorage.getItem('cm4-help')===null;}catch(e){}
   if(first&&!/[?&]embed/.test(location.search)) set(true);
+})();
+</script>
+<script>
+(function(){var lp=document.getElementById('lp'),t=document.getElementById('lp-tog'),bs=lp.querySelectorAll('[data-k]');
+  function sync(){bs.forEach(function(b){b.setAttribute('aria-pressed',String(window.__labOn?window.__labOn(b.dataset.k):true));});}
+  bs.forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true'; if(window.__setLab) window.__setLab(b.dataset.k,on); sync();});});
+  function open(on){lp.classList.toggle('closed',!on); t.setAttribute('aria-expanded',String(on)); t.textContent=on?'접기':'펼치기'; try{localStorage.setItem('cm4-lp',on?'1':'0');}catch(e){}}
+  t.addEventListener('click',function(){open(lp.classList.contains('closed'));});
+  var st=null; try{st=localStorage.getItem('cm4-lp');}catch(e){} open(st===null?innerWidth>760:st==='1');
+  sync(); setTimeout(sync,1500);
 })();
 </script>
 </body>

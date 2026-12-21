@@ -20,7 +20,7 @@ button:disabled{opacity:.5;cursor:default}
 <body>
 <main>
   <h1>역 주변 건물 데이터 받기</h1>
-  <p>미금·정자·수내·서현·이매·판교역 반경 900 m 안의 모든 건물(오피스텔, 상가, 업무 빌딩, 주택, 학교 등) 윤곽과 이름, 층수를 브이월드에서 받아 파일 하나로 저장합니다. 몇 분 걸려요. 끝나면 받아진 station-buildings.json 파일을 Claude 채팅에 올려 주세요.</p>
+  <p>미금·정자·수내·서현·이매·판교역 반경 900 m 안의 모든 건물(오피스텔, 상가, 업무 빌딩, 주택 등)과 분당·판교 일대 전체의 학교·병원·공공건물 윤곽과 이름, 층수를 브이월드에서 받아 파일 하나로 저장합니다. 몇 분 걸려요. 끝나면 받아진 station-buildings.json 파일을 Claude 채팅에 올려 주세요.</p>
   <button type="button" id="go">데이터 받기 시작</button>
   <div class="bar"><i id="bar"></i></div>
   <p id="log">아직 시작하지 않았습니다.</p>
@@ -42,7 +42,7 @@ function slim(p){return {n:p.buld_nm||'',dc:p.buld_nm_dc||'',f:+p.gro_flo_co||0,
 async function run(){
   if(!window.VWORLD_KEY){log.textContent='vworld-key.js에 브이월드 키가 없습니다.';return;}
   go.disabled=true; var boxes=[];
-  for(var x=BOX[0];x<BOX[2];x+=SX)for(var y=BOX[1];y<BOX[3];y+=SY){var bx=[x,y,Math.min(x+SX,BOX[2]),Math.min(y+SY,BOX[3])]; if(nearSt(bx[0],bx[1],bx[2],bx[3])) boxes.push(bx);}
+  for(var x=BOX[0];x<BOX[2];x+=SX)for(var y=BOX[1];y<BOX[3];y+=SY){var bx=[x,y,Math.min(x+SX,BOX[2]),Math.min(y+SY,BOX[3])]; boxes.push(bx);}
   for(var i=0;i<boxes.length;i++){
     var b=boxes[i].map(function(v){return v.toFixed(5);}).join(',');
     for(var page=1;page<=10;page++){
@@ -53,7 +53,7 @@ async function run(){
       if(!r||r.status==='ERROR'){log.textContent='브이월드 오류: '+((r&&r.error&&(r.error.text||r.error.code))||'알 수 없음');go.disabled=false;return;}
       if(r.status==='NOT_FOUND') break;
       (r.result.featureCollection.features||[]).forEach(function(f){var p=f.properties||{},id=p.bd_mgt_sn||JSON.stringify(f.geometry.coordinates).slice(0,80);
-        if(seen[id]||!keep(p)) return; seen[id]=1; out.push({p:slim(p),g:round(f.geometry)});});
+        if(seen[id]) return; var c0=f.geometry.coordinates; while(typeof c0[0][0]!=='number') c0=c0[0]; var cx=c0[0][0],cy=c0[0][1]; if(!nearSt(cx,cy,cx,cy)&&!/학교|병원|공원|도서관|복지센터|주민센터|교회|성당/.test(String(p.buld_nm||''))) return; seen[id]=1; out.push({p:slim(p),g:round(f.geometry)});});
       if(page>=(+(r.page&&r.page.total)||1)) break;
     }
     bar.style.width=((i+1)/boxes.length*100).toFixed(1)+'%'; log.textContent='구역 '+(i+1)+' / '+boxes.length+' · 건물 '+out.length+'개';
