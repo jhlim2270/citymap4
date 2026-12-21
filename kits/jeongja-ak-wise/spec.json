@@ -1,0 +1,99 @@
+{
+ "id": "jeongja-ak-wise",
+ "name": "정자역 AK 와이즈플레이스",
+ "center": {
+  "lat": 37.3680386,
+  "lon": 127.1049302
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": 29,
+   "height_m_est": 116.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     20.45,
+     37.32
+    ],
+    [
+     4.61,
+     36.78
+    ],
+    [
+     5.18,
+     10.22
+    ],
+    [
+     21.0,
+     10.48
+    ]
+   ],
+   "jibun": "10300:16-1",
+   "use": "2015/0/241/업무시설(오피스텔)"
+  },
+  {
+   "floors": 29,
+   "height_m_est": 116.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     -4.87,
+     -14.14
+    ],
+    [
+     -4.27,
+     -37.22
+    ],
+    [
+     -20.5,
+     -37.32
+    ],
+    [
+     -21.0,
+     -14.94
+    ]
+   ],
+   "jibun": "10300:16-1",
+   "use": "2015/0/265/업무시설(오피스텔)"
+  }
+ ],
+ "register": [
+  {
+   "name": "정자역 AK 와이즈플레이스",
+   "dong": "기타시설",
+   "purpose": "업무시설",
+   "floors_above": 5,
+   "floors_below": 4,
+   "height_m": 16.3,
+   "gross_area_m2": 2684.84,
+   "approved": "20150601",
+   "address": "경기도 성남시 분당구 느티로 2 (정자동)"
+  },
+  {
+   "name": "정자역 AK 와이즈플레이스",
+   "dong": "B동",
+   "purpose": "업무시설",
+   "floors_above": 29,
+   "floors_below": 0,
+   "height_m": 110.1,
+   "gross_area_m2": 500.57,
+   "approved": "20150601",
+   "address": "경기도 성남시 분당구 느티로 2 (정자동)"
+  },
+  {
+   "name": "정자역 AK 와이즈플레이스",
+   "dong": "A동",
+   "purpose": "업무시설",
+   "floors_above": 29,
+   "floors_below": 0,
+   "height_m": 110.1,
+   "gross_area_m2": 411.67,
+   "approved": "20150601",
+   "address": "경기도 성남시 분당구 느티로 2 (정자동)"
+  }
+ ],
+ "register_max_height_m": 110.1,
+ "roadview": "https://map.kakao.com/link/roadview/37.368039,127.104930",
+ "map": "https://map.kakao.com/link/map/정자역 AK 와이즈플레이스,37.368039,127.104930"
+}

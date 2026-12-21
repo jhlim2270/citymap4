@@ -1,0 +1,56 @@
+{
+ "id": "pangyo-sg",
+ "name": "SG타워",
+ "center": {
+  "lat": 37.396937,
+  "lon": 127.1125347
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": 16,
+   "height_m_est": 64.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     -15.1,
+     16.87
+    ],
+    [
+     8.84,
+     16.52
+    ],
+    [
+     15.1,
+     9.31
+    ],
+    [
+     15.06,
+     -16.87
+    ],
+    [
+     -14.81,
+     -16.71
+    ]
+   ],
+   "jibun": "10900:655",
+   "use": "2014/0/126/업무시설(오피스텔,업무시설),제1종근린생활시"
+  }
+ ],
+ "register": [
+  {
+   "name": "SG타워",
+   "dong": "SG타워",
+   "purpose": "업무시설",
+   "floors_above": 16,
+   "floors_below": 8,
+   "height_m": 64.15,
+   "gross_area_m2": 980.96,
+   "approved": "20140820",
+   "address": "경기도 성남시 분당구 대왕판교로606번길 47 (삼평동)"
+  }
+ ],
+ "register_max_height_m": 64.15,
+ "roadview": "https://map.kakao.com/link/roadview/37.396937,127.112535",
+ "map": "https://map.kakao.com/link/map/SG타워,37.396937,127.112535"
+}

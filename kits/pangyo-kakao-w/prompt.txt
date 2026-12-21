@@ -1,0 +1,21 @@
+[카카오 판교아지트 (서쪽 동)] 3D 모델 제작 요청
+
+첨부: plan.png(실측 평면도, 미터 단위, 위쪽이 북쪽), spec.json(동별 윤곽 좌표·층수·높이), photos/ 폴더의 실제 사진.
+
+1. 첨부 평면도의 윤곽과 치수를 그대로 따라 건물을 만들어 주세요. 전체 크기 88.5 m(동서) × 126.5 m(남북).
+2. 높이: 건축물대장 최고 높이 64 m. 추정 높이 최대 약 64 m. 동이 여러 개면 spec.json의 parts마다 층수/높이를 따로 지켜 주세요.
+3. 외벽 재질·색·창 패턴·저층부(포디움)·옥상 구조물은 photos/의 실제 사진을 따라 주세요.
+4. 파일 조건(꼭 지켜 주세요):
+   - 형식 GLB 1개, 단위 미터(1 unit = 1 m), 위쪽 = +Y
+   - 원점(0,0,0) = 평면도의 '원점' 표시 위치의 지면. 건물 바닥이 Y=0
+   - -Z 방향 = 북쪽, +X 방향 = 동쪽 (평면도 그대로 위에서 내려다본 배치)
+   - 삼각형 5만 개 이하, 텍스처 2048px 이하 1~2장 (PBR: baseColor, 가능하면 roughness/metallic)
+   - 지면·주변 도로·나무·사람·자동차는 넣지 말고 건물만
+   - 조명·그림자를 텍스처에 굽지 말 것 (밤 조명은 사이트에서 따로 처리)
+
+---- English (paste this if the tool works better in English) ----
+Build a 3D model of "카카오 판교아지트 (서쪽 동)" (a real building in Bundang/Pangyo, Korea).
+Follow the attached plan.png footprint exactly (metres, north = up). Overall 88.5 m (E-W) x 126.5 m (N-S). Max height about 64 m.
+Match facade materials, colours, window grid, podium and rooftop details to the photos.
+Output: one GLB, metres, +Y up, origin at the plan's origin mark on the ground (building base at Y=0), -Z = north, +X = east,
+under 50k triangles, textures <= 2048 px, PBR materials, no ground/trees/people/cars, no baked lighting.

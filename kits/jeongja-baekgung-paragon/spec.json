@@ -1,0 +1,77 @@
+{
+ "id": "jeongja-baekgung-paragon",
+ "name": "백궁 동양파라곤",
+ "center": {
+  "lat": 37.3681396,
+  "lon": 127.1072532
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": 6,
+   "height_m_est": 24.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     50.05,
+     -23.06
+    ],
+    [
+     -50.08,
+     -22.97
+    ],
+    [
+     -50.1,
+     23.06
+    ],
+    [
+     50.1,
+     22.9
+    ]
+   ],
+   "jibun": "10300:17-2",
+   "use": "2004/0/1125/업무시설외1용도"
+  },
+  {
+   "floors": 32,
+   "height_m_est": 128.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     -31.03,
+     14.31
+    ],
+    [
+     -31.05,
+     -14.24
+    ],
+    [
+     31.06,
+     -14.25
+    ],
+    [
+     31.07,
+     14.16
+    ]
+   ],
+   "jibun": "10300:17-2",
+   "use": "2004/0/1125/업무시설외1용도"
+  }
+ ],
+ "register": [
+  {
+   "name": "백궁 동양파라곤",
+   "dong": "백궁 동양파라곤",
+   "purpose": "업무시설",
+   "floors_above": 32,
+   "floors_below": 3,
+   "height_m": 119.95,
+   "gross_area_m2": 4817.15,
+   "approved": "20040923",
+   "address": "경기도 성남시 분당구 느티로 22 (정자동)"
+  }
+ ],
+ "register_max_height_m": 119.95,
+ "roadview": "https://map.kakao.com/link/roadview/37.368140,127.107253",
+ "map": "https://map.kakao.com/link/map/백궁 동양파라곤,37.368140,127.107253"
+}

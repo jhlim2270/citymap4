@@ -1,0 +1,48 @@
+{
+ "id": "pangyo-alphadom",
+ "name": "알파돔타워",
+ "center": {
+  "lat": 37.3943061,
+  "lon": 127.1103668
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": null,
+   "height_m_est": 66,
+   "podium_m": 9,
+   "footprint_m": [
+    [
+     -36.36,
+     43.76
+    ],
+    [
+     28.53,
+     43.62
+    ],
+    [
+     31.57,
+     34.69
+    ],
+    [
+     36.45,
+     -22.86
+    ],
+    [
+     3.5,
+     -34.25
+    ],
+    [
+     -36.45,
+     -43.76
+    ]
+   ],
+   "jibun": "",
+   "use": ""
+  }
+ ],
+ "register": [],
+ "register_max_height_m": 66,
+ "roadview": "https://map.kakao.com/link/roadview/37.394306,127.110367",
+ "map": "https://map.kakao.com/link/map/알파돔타워,37.394306,127.110367"
+}

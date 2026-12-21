@@ -1,0 +1,52 @@
+{
+ "id": "pangyo-krafton",
+ "name": "크래프톤타워",
+ "center": {
+  "lat": 37.3943199,
+  "lon": 127.1122334
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": null,
+   "height_m_est": 66,
+   "podium_m": 9,
+   "footprint_m": [
+    [
+     -30.67,
+     42.07
+    ],
+    [
+     42.3,
+     41.94
+    ],
+    [
+     44.24,
+     30.42
+    ],
+    [
+     44.2,
+     -42.07
+    ],
+    [
+     10.66,
+     -40.06
+    ],
+    [
+     -44.24,
+     -27.94
+    ],
+    [
+     -35.66,
+     13.0
+    ]
+   ],
+   "jibun": "",
+   "use": ""
+  }
+ ],
+ "register": [],
+ "register_max_height_m": 66,
+ "roadview": "https://map.kakao.com/link/roadview/37.394320,127.112233",
+ "map": "https://map.kakao.com/link/map/크래프톤타워,37.394320,127.112233"
+}

@@ -1,0 +1,81 @@
+{
+ "id": "jeongja-naver1784",
+ "name": "네이버 1784",
+ "center": {
+  "lat": 37.3588559,
+  "lon": 127.1052048
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": 6,
+   "height_m_est": 24.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     54.17,
+     37.92
+    ],
+    [
+     -52.17,
+     36.22
+    ],
+    [
+     -54.17,
+     -37.92
+    ],
+    [
+     53.55,
+     -33.78
+    ],
+    [
+     53.83,
+     -33.79
+    ]
+   ],
+   "jibun": "10300:178-1",
+   "use": "2010/0/0/업무시설, 문화 및 집회시설,근린생활시설"
+  },
+  {
+   "floors": 28,
+   "height_m_est": 112.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     -27.73,
+     18.02
+    ],
+    [
+     -27.12,
+     -18.99
+    ],
+    [
+     27.66,
+     -18.08
+    ],
+    [
+     27.05,
+     18.92
+    ]
+   ],
+   "jibun": "10300:178-1",
+   "use": "2010/0/0/업무시설, 문화 및 집회시설,근린생활시설"
+  }
+ ],
+ "register": [
+  {
+   "name": "네이버 그린팩토리",
+   "dong": "",
+   "purpose": "업무시설",
+   "floors_above": 28,
+   "floors_below": 7,
+   "height_m": 134.3,
+   "gross_area_m2": 4184.34,
+   "approved": "20100209",
+   "address": "경기도 성남시 분당구 불정로 6 (정자동)"
+  }
+ ],
+ "register_max_height_m": 134.3,
+ "roadview": "https://map.kakao.com/link/roadview/37.358856,127.105205",
+ "map": "https://map.kakao.com/link/map/네이버 1784,37.358856,127.105205"
+}

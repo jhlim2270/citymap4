@@ -1,0 +1,60 @@
+{
+ "id": "sunae-bobos",
+ "name": "삼성보보스쉐르빌",
+ "center": {
+  "lat": 37.380097,
+  "lon": 127.1178428
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": 28,
+   "height_m_est": 112.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     28.95,
+     -5.97
+    ],
+    [
+     -0.56,
+     -32.29
+    ],
+    [
+     -8.02,
+     -24.19
+    ],
+    [
+     0.13,
+     -17.07
+    ],
+    [
+     -28.95,
+     13.12
+    ],
+    [
+     -6.76,
+     32.29
+    ]
+   ],
+   "jibun": "10200:5-2",
+   "use": "2004/0/623/업무시설(오피스텔)"
+  }
+ ],
+ "register": [
+  {
+   "name": "삼성보보스쉐르빌",
+   "dong": "삼성보보스쉐르빌",
+   "purpose": "업무시설",
+   "floors_above": 28,
+   "floors_below": 2,
+   "height_m": 92.4,
+   "gross_area_m2": 2009.75,
+   "approved": "20040525",
+   "address": "경기도 성남시 분당구 수내로 54 (수내동)"
+  }
+ ],
+ "register_max_height_m": 92.4,
+ "roadview": "https://map.kakao.com/link/roadview/37.380097,127.117843",
+ "map": "https://map.kakao.com/link/map/삼성보보스쉐르빌,37.380097,127.117843"
+}

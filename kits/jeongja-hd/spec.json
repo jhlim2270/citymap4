@@ -1,0 +1,52 @@
+{
+ "id": "jeongja-hd",
+ "name": "HD현대 글로벌R&D센터",
+ "center": {
+  "lat": 37.3769307,
+  "lon": 127.1061106
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": 20,
+   "height_m_est": 80.0,
+   "podium_m": null,
+   "footprint_m": [
+    [
+     18.15,
+     6.45
+    ],
+    [
+     17.72,
+     -7.73
+    ],
+    [
+     -18.15,
+     -6.52
+    ],
+    [
+     -17.65,
+     7.73
+    ]
+   ],
+   "jibun": "10300:4-5",
+   "use": "2023/0/0/교육연구시설(연구소),업무시설(일반사무소)"
+  }
+ ],
+ "register": [
+  {
+   "name": "HD현대 글로벌R&amp;D센터",
+   "dong": "",
+   "purpose": "교육연구시설",
+   "floors_above": 20,
+   "floors_below": 5,
+   "height_m": 99.77,
+   "gross_area_m2": 9872.97,
+   "approved": "20230510",
+   "address": "경기도 성남시 분당구 분당수서로 477 (정자동)"
+  }
+ ],
+ "register_max_height_m": 99.77,
+ "roadview": "https://map.kakao.com/link/roadview/37.376931,127.106111",
+ "map": "https://map.kakao.com/link/map/HD현대 글로벌R&D센터,37.376931,127.106111"
+}

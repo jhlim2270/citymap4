@@ -1,0 +1,52 @@
+{
+ "id": "pangyo-kakao-w",
+ "name": "카카오 판교아지트 (서쪽 동)",
+ "center": {
+  "lat": 37.3955486,
+  "lon": 127.1104284
+ },
+ "axes": "X=동쪽(m), Z=-북쪽(m) 즉 모델의 -Z가 북쪽, Y=위(m). 원점=footprint 경계상자 중심의 지면",
+ "parts": [
+  {
+   "floors": null,
+   "height_m_est": 64,
+   "podium_m": 9,
+   "footprint_m": [
+    [
+     -44.25,
+     -63.12
+    ],
+    [
+     -44.16,
+     34.37
+    ],
+    [
+     -37.7,
+     49.37
+    ],
+    [
+     -26.69,
+     59.34
+    ],
+    [
+     -14.18,
+     63.24
+    ],
+    [
+     44.25,
+     63.21
+    ],
+    [
+     44.11,
+     -63.24
+    ]
+   ],
+   "jibun": "",
+   "use": ""
+  }
+ ],
+ "register": [],
+ "register_max_height_m": 64,
+ "roadview": "https://map.kakao.com/link/roadview/37.395549,127.110428",
+ "map": "https://map.kakao.com/link/map/카카오 판교아지트 (서쪽 동),37.395549,127.110428"
+}
