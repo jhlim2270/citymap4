@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>분당 수내 파크타운 3D 모형</title>
-<meta name="claude:search" content="분당 수내동 파크타운과 주변 단지, 중앙공원, 탄천과 지하철 노선을 3D 모형으로 옮기고, 단지와 동, 층, 창 방향을 고르면 그 층 창가에서 보이는 조망을 미리 보는 부동산 조망 지도 시제품. 건물을 눌러 동과 층을 고르고 낮, 노을, 밤 조명으로 바꿔 볼 수 있다. 층별 뷰, 아파트 조망 시뮬레이션.">
+<meta name="claude:search" content="분당 수내동 파크타운과 주변 단지, 중앙공원, 탄천과 지하철 노선을 3D 모형으로 옮기고, 단지와 동, 층, 창 방향을 고르면 그 층 창가에서 보이는 조망을 미리 보는 부동산 조망 지도 시제품. 건물을 눌러 동과 층을 고르고 낮, 노을, 밤 조명으로 바꿔 볼 수 있고, 단지별 최근 실거래가를 층과 면적별로 보여 준다. 층별 뷰, 아파트 조망 시뮬레이션.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +67,19 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .vp-note{margin:0;font-size:11.5px;line-height:1.55;color:var(--ink-dim)}
 .viewing .seg.st,.viewing .seg.vw,.viewing #spin,.viewing #under,.viewing #city{display:none}
 .viewing #stage canvas{cursor:grab}
+.vp-px{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.px-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.px-t{font-size:13px;font-weight:900}
+.px-seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.px-seg button,.px-chips button{border:0;background:#1d2023;padding:6px 10px;min-height:32px;font-size:12.5px;cursor:pointer}
+.px-seg button[aria-pressed="true"],.px-chips button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.px-chips{display:flex;flex-wrap:wrap;gap:5px}.px-chips button{border:1px solid var(--line);border-radius:999px}
+.px-sum,.px-msg{margin:0;font-size:12.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}.px-sum b{color:var(--ink)}
+.px-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+.px-r{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:baseline;padding:6px 9px;font-size:12.5px;font-variant-numeric:tabular-nums;border-top:1px solid rgba(244,241,234,.08)}
+.px-r:first-child{border-top:0}.px-d{color:var(--ink-dim)}.px-i{min-width:0;overflow-wrap:anywhere}.px-v{font-weight:700;text-align:right}
+.px-r.near{background:rgba(159,208,200,.14)}.px-r.near .px-v{color:var(--acc)}
+.px-r.x{opacity:.5}.px-r.x .px-v{text-decoration:line-through}.px-r em{font-style:normal;font-size:11px;text-decoration:none}
 .embed .vp{display:none}
 @media (max-width:600px){.vp{left:12px;right:12px;top:12px;width:auto;max-width:none;max-height:58%}}
 </style>
@@ -107,6 +120,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <div class="vp-f"><span id="vp-dl">창 방향</span><div class="vp-dir" id="vp-dir" role="group" aria-labelledby="vp-dl"></div></div>
     <button type="button" id="vp-go" class="vp-go">이 층에서 보기</button>
     <p class="vp-info" id="vp-info" aria-live="polite"></p>
+    <div class="vp-px" id="vp-px"></div>
     <p class="vp-note">건물을 누르면 그 동과 층이 선택됩니다. 층고를 3 m로 잡은 단순화 모형이라 나무, 간판, 최근 신축 건물은 실제 조망과 다를 수 있습니다.</p>
   </div>
 </section>
@@ -1012,7 +1026,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     sum.textContent=nm+' '+cur.f+'층 · '+F.dir;
     info.textContent=nm+' '+cur.f+'층, '+F.dir+' 창가 · 눈높이는 지면에서 약 '+hgt+' m';
     goBtn.textContent=viewing?'밖에서 보기':'이 층에서 보기';
-    hintEl.textContent=viewing?HINT_IN:hintOut; placeHint();
+    hintEl.textContent=viewing?HINT_IN:hintOut; placeHint(); if(typeof pxDraw==='function') pxDraw();
   }
   function pickFace(D,f,want){var fs=facesOf(D).filter(function(F){return F.b.floors>=f;}); if(want&&fs.indexOf(want)>=0) return want; return fs[0]||facesOf(D)[0];}
   function select(D,f,face,quiet){
@@ -1057,6 +1071,67 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   function ptrEnd(e){var p=ptr[e.pointerId]; delete ptr[e.pointerId]; pinch=0; if(!p||viewing||e.type!=='pointerup'||(fly&&fly.then)) return;
     if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>6||performance.now()-p.t>450) return; pickAt(e.clientX,e.clientY);}
   ['pointerup','pointercancel','pointerleave'].forEach(function(n){dom.addEventListener(n,ptrEnd);});
+  // ---------- real trade prices: 국토교통부 실거래가 through the citymap4 relay server ----------
+  // Pulls the last 12 months for 성남시 분당구 (41135), keeps the trades whose apartment name matches the chosen complex,
+  // and marks the ones within two floors of the chosen floor. Reports are due 30 days after a contract, so the latest month is thin.
+  var API='https://citymap4-api.a01092721729.workers.dev', LAWD='41135', NMON=12;
+  // complex -> name patterns as they appear in the 실거래가 data (any one list matches when all its words are in the name)
+  var MATCH={'':[['파크타운']],'양지1':[['양지','1단지']],'양지2':[['양지','2단지']],'양지3':[['양지','3단지']],'양지5':[['양지','5단지']],'양지6':[['양지','6단지']],
+    '푸른벽산':[['푸른','벽산']],'푸른쌍용':[['푸른','쌍용']],'푸른신성':[['푸른','신성']],
+    '한솔1':[['한솔','1단지']],'한솔2':[['한솔','2단지']],'한솔3':[['한솔','3단지']],'한솔4':[['한솔','4단지']],'한솔5':[['한솔','5단지']],'한솔6':[['한솔','6단지']],'한솔7':[['한솔','7단지']],
+    '상록우성':[['상록','우성']],'시범한양':[['시범','한양']],'시범삼성한신':[['시범','삼성']],'시범우성':[['시범','우성']],'시범현대':[['시범','현대']],
+    '티에르원':[['티에르원'],['느티','3단지']],'하이스트':[['하이스트'],['느티','4단지']],'로얄팰리스':[['로얄']],'경남선경':[['느티','경남'],['느티','선경']]};
+  var pxBox=el('vp-px'), pxMode='trade', pxArea=0, pxMonth={}, pxData={}, pxReady=false;
+  function pxMonths(){var d=new Date(),out=[];for(var i=0;i<NMON;i++){var y=d.getFullYear(),m=d.getMonth()+1-i;while(m<1){m+=12;y--;}out.push(''+y+(m<10?'0':'')+m);}return out;}
+  function pxGet(kind,ym){var k=kind+ym; if(!pxMonth[k]) pxMonth[k]=fetch(API+'/'+kind+'?lawd='+LAWD+'&ym='+ym).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status); return r.json();}).catch(function(e){delete pxMonth[k]; throw e;}); return pxMonth[k];}
+  function pxHit(g,name){var alts=MATCH[g]; if(!alts) return false; name=String(name||'').replace(/\s/g,''); return alts.some(function(a){return a.every(function(w){return name.indexOf(w)>=0;});});}
+  function man(v){if(v==null) return '-'; var e=Math.floor(v/10000), r=Math.round(v%10000); return e?(e+'억'+(r?' '+r.toLocaleString('ko-KR'):'')):r.toLocaleString('ko-KR')+'만';}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function pxLoad(g,mode){var key=g+'|'+mode; if(pxData[key]) return;
+    pxData[key]={state:'load'};
+    Promise.all(pxMonths().map(function(ym){return pxGet(mode,ym).then(function(j){return j.items||[];},function(){return null;});})).then(function(all){
+      var ok=all.filter(function(a){return a;}); if(!ok.length){pxData[key]={state:'err'}; pxDraw(); return;}
+      var rows=[]; ok.forEach(function(a){a.forEach(function(t){if(pxHit(g,t.apt)) rows.push(t);});});
+      rows.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+      pxData[key]={state:'ok',rows:rows,missing:all.length-ok.length}; pxDraw();});
+  }
+  function pxDraw(){
+    if(!pxReady||!cur.D) return;
+    var g=cur.D.g, key=g+'|'+pxMode, st=pxData[key];
+    if(!st){pxLoad(g,pxMode); st=pxData[key];}
+    var h='<div class="px-head"><span class="px-t">실거래가 · 최근 '+NMON+'개월</span><div class="px-seg" role="group" aria-label="거래 종류">'+
+      '<button type="button" data-m="trade" aria-pressed="'+(pxMode==='trade')+'">매매</button><button type="button" data-m="rent" aria-pressed="'+(pxMode==='rent')+'">전월세</button></div></div>';
+    if(st.state==='load') h+='<p class="px-msg">불러오는 중…</p>';
+    else if(st.state==='err') h+='<p class="px-msg">실거래가를 불러오지 못했습니다. www.citymap4.com 에서 열어야 보이고, 인터넷 연결도 확인해 주세요.</p>';
+    else{
+      var rows=st.rows, areas={};
+      rows.forEach(function(t){var a=Math.round(t.area||0); areas[a]=(areas[a]||0)+1;});
+      var al=Object.keys(areas).map(Number).sort(function(a,b){return a-b;}); if(al.indexOf(pxArea)<0) pxArea=0;
+      if(!rows.length) h+='<p class="px-msg">'+esc(GNAME[g]||g)+'의 최근 '+NMON+'개월 '+(pxMode==='trade'?'매매':'전월세')+' 신고 거래를 찾지 못했습니다. 실거래가 자료의 단지 이름이 달라 빠졌을 수도 있습니다.</p>';
+      else{
+        if(al.length>1){h+='<div class="px-chips" role="group" aria-label="전용면적"><button type="button" data-a="0" aria-pressed="'+(!pxArea)+'">전체</button>';
+          al.forEach(function(a){h+='<button type="button" data-a="'+a+'" aria-pressed="'+(pxArea===a)+'">'+a+'㎡</button>';}); h+='</div>';}
+        var sel=rows.filter(function(t){return !pxArea||Math.round(t.area||0)===pxArea;}), live=sel.filter(function(t){return !t.cancelled;}),
+            near=live.filter(function(t){return Math.abs((t.floor||0)-cur.f)<=2;});
+        h+='<p class="px-sum">'+live.length+'건'+(sel.length>live.length?' (해제 '+(sel.length-live.length)+'건 제외)':'')+' · '+cur.f+'층 ±2층 거래 <b>'+near.length+'건</b></p>';
+        if(pxMode==='trade'&&live.length){var ps=live.map(function(t){return t.price;}).filter(function(v){return v!=null;}).sort(function(a,b){return a-b;});
+          h+='<p class="px-sum">최저 '+man(ps[0])+' · 최고 '+man(ps[ps.length-1])+'</p>';}
+        h+='<ol class="px-list">';
+        sel.slice(0,40).forEach(function(t){var d=String(t.date||'').split('-'), nm=g===''?(String(t.apt).match(/\(([^)]*)\)/)||[,''])[1]:'';
+          var val=pxMode==='trade'?man(t.price):('보증금 '+man(t.deposit)+(t.monthly?' · 월 '+t.monthly.toLocaleString('ko-KR')+'만':''));
+          var cls=(t.cancelled?' x':'')+(Math.abs((t.floor||0)-cur.f)<=2&&!t.cancelled?' near':'');
+          h+='<li class="px-r'+cls+'"><span class="px-d">'+esc((d[0]||'').slice(2)+'.'+(d[1]||'')+'.'+(d[2]||''))+'</span><span class="px-i">'+(nm?esc(nm)+' · ':'')+(t.aptDong?esc(t.aptDong)+'동 · ':'')+Math.round(t.area||0)+'㎡ · '+(t.floor==null?'-':t.floor)+'층</span><span class="px-v">'+esc(val)+(t.cancelled?' <em>해제</em>':'')+'</span></li>';});
+        h+='</ol>'; if(sel.length>40) h+='<p class="px-msg">최근 40건만 보여 줍니다.</p>';
+      }
+      if(st.missing) h+='<p class="px-msg">'+st.missing+'개월치를 불러오지 못해 빠진 거래가 있을 수 있습니다.</p>';
+    }
+    h+='<p class="vp-note">출처: 국토교통부 실거래가 공개 자료(공공데이터포털). 계약 후 30일 안에 신고하므로 최근 한 달 거래는 덜 반영되고, 동·호수는 공개되지 않습니다. 호가가 아닌 신고된 거래가입니다.</p>';
+    pxBox.innerHTML=h;
+  }
+  pxBox.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.m){pxMode=b.dataset.m; pxArea=0; pxDraw();} else if(b.dataset.a!=null){pxArea=+b.dataset.a; pxDraw();}});
+  pxReady=true; pxDraw();
+
   // keep the chosen block, floor and view across a reload of the page
   function startView(d){d=d||{}; var D=DONGS[d.id]||DONGS['114']||DONGS[Object.keys(DONGS)[0]];
     select(D,d.f||18,null,true); if(d.k>=0&&facesOf(D)[d.k]&&facesOf(D)[d.k].b.floors>=cur.f){cur.face=facesOf(D)[d.k]; drawBand(); syncUI();}
