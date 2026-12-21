@@ -1783,7 +1783,8 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   function tShell(p,top){var g2=grow(p,1.03), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
     var w=walls(g2,lo,top+.8,null), c=cap(g2,top+.8,null); return [w.geometry,c.geometry];}
   function tClassify(sets){var cls={apt:[],mix:[],offi:[],villa:[],house:[],shop:[]};
-    OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')) cls.apt.push({p:b.poly,top:b.top});});
+    var seenP=[]; OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')){cls.apt.push({p:b.poly,top:b.top}); seenP.push(b.poly);}});
+    if(typeof DONGS!=='undefined') Object.keys(DONGS).forEach(function(id){(DONGS[id].parts||[]).forEach(function(b){if(b.poly&&b.top!=null&&seenP.indexOf(b.poly)<0){cls.apt.push({p:b.poly,top:b.top}); seenP.push(b.poly);}});});
     Object.keys(STB).forEach(function(k){STB[k].forEach(function(b){if(!b.j) return; var top=b.top||(b.top=bTop(b)), key=b.j, n=b.n||'', t;
       var RC={A:'apt',M:'mix',O:'offi',V:'villa',H:'house',S:'shop',W:'shop',X:'shop'};
       if(b.c==='E') return;
