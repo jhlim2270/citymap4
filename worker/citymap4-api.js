@@ -2,6 +2,10 @@
 // 공공데이터포털 인증키는 이 파일에 적지 않고, Cloudflare의 비밀 값 DATA_GO_KR_KEY(일반 인증키 Decoding)로 넣습니다.
 //   /trade?lawd=41135&ym=202611  아파트 매매 실거래가 (상세)
 //   /rent?lawd=41135&ym=202611   아파트 전월세 실거래가
+//   /offi-trade, /offi-rent       오피스텔 매매·전월세
+//   /rh-trade, /rh-rent           연립다세대(빌라) 매매·전월세
+//   /sh-trade, /sh-rent           단독·다가구 매매·전월세
+//   /silv                         아파트 분양권·입주권 전매
 //   /parcel?bbox=127.105,37.375,127.110,37.379  브이월드 연속지적도 필지 경계 (경도·위도 범위, 한 번에 약 2 km 안쪽)
 // lawd: 법정동 시군구 코드 5자리(41135 = 성남시 분당구), ym: 계약 연월. 실거래가는 6시간, 지적도는 7일 동안 저장해 두고 다시 씁니다.
 // 브이월드 키는 비밀 값 VWORLD_KEY로 넣습니다. 키를 발급받을 때 등록한 주소(www.citymap4.com)로 요청합니다.
@@ -9,7 +13,15 @@ const ALLOW = ['https://www.citymap4.com', 'https://citymap4.com', 'https://jhli
 const SRC = {
   trade: 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev',
   rent: 'https://apis.data.go.kr/1613000/RTMSDataSvcAptRent/getRTMSDataSvcAptRent',
+  'offi-trade': 'https://apis.data.go.kr/1613000/RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade',
+  'offi-rent': 'https://apis.data.go.kr/1613000/RTMSDataSvcOffiRent/getRTMSDataSvcOffiRent',
+  'rh-trade': 'https://apis.data.go.kr/1613000/RTMSDataSvcRHTrade/getRTMSDataSvcRHTrade',
+  'rh-rent': 'https://apis.data.go.kr/1613000/RTMSDataSvcRHRent/getRTMSDataSvcRHRent',
+  'sh-trade': 'https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade',
+  'sh-rent': 'https://apis.data.go.kr/1613000/RTMSDataSvcSHRent/getRTMSDataSvcSHRent',
+  silv: 'https://apis.data.go.kr/1613000/RTMSDataSvcSilvTrade/getRTMSDataSvcSilvTrade',
 };
+const isRent = (k) => /rent$/.test(k);
 const cors = (origin) => ({ 'Access-Control-Allow-Origin': ALLOW.includes(origin) ? origin : ALLOW[0], Vary: 'Origin' });
 const tag = (x, n) => { const m = x.match(new RegExp('<' + n + '>([^<]*)</' + n + '>')); return m ? m[1].trim() : ''; };
 const num = (s) => { const v = parseFloat(String(s).replace(/,/g, '')); return Number.isNaN(v) ? null : v; };
@@ -25,11 +37,11 @@ export default {
     const kind = url.pathname.replace(/^\/+|\/+$/g, '');
     if (kind === 'parcel') return parcel(url, env, ctx, json, origin, req.cf);
     const lawd = url.searchParams.get('lawd') || '41135', ym = url.searchParams.get('ym') || '';
-    if (!SRC[kind]) return json({ error: '주소는 /trade 또는 /rent 입니다. 예: /trade?lawd=41135&ym=202611' }, 404);
+    if (!SRC[kind]) return json({ error: '주소는 ' + Object.keys(SRC).map((k) => '/' + k).join(', ') + ' 중 하나입니다. 예: /trade?lawd=41135&ym=202611' }, 404);
     if (!/^\d{5}$/.test(lawd) || !/^\d{6}$/.test(ym)) return json({ error: 'lawd(5자리 숫자)와 ym(예: 202611)을 넣어 주세요' }, 400);
     if (!env.DATA_GO_KR_KEY) return json({ error: 'Cloudflare에 비밀 값 DATA_GO_KR_KEY가 없습니다' }, 500);
 
-    const cache = caches.default, ck = new Request('https://cache.citymap4/v2/' + kind + '/' + lawd + '/' + ym);
+    const cache = caches.default, ck = new Request('https://cache.citymap4/v3/' + kind + '/' + lawd + '/' + ym);
     const hit = await cache.match(ck);
     if (hit) { const r = new Response(hit.body, hit); for (const [k, v] of Object.entries(cors(origin))) r.headers.set(k, v); return r; }
 
@@ -44,13 +56,14 @@ export default {
       for (const m of txt.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
         const x = m[1];
         const base = {
-          apt: tag(x, 'aptNm'), umd: tag(x, 'umdNm'), jibun: tag(x, 'jibun'),
-          area: num(tag(x, 'excluUseAr')), floor: num(tag(x, 'floor')), built: num(tag(x, 'buildYear')),
+          apt: tag(x, 'aptNm') || tag(x, 'offiNm') || tag(x, 'mhouseNm'), umd: tag(x, 'umdNm'), jibun: tag(x, 'jibun'),
+          type: tag(x, 'houseType'), land: num(tag(x, 'landAr') || tag(x, 'plottageAr')),
+          area: num(tag(x, 'excluUseAr') || tag(x, 'totalFloorAr')), floor: num(tag(x, 'floor')), built: num(tag(x, 'buildYear')),
           date: tag(x, 'dealYear') + '-' + tag(x, 'dealMonth').padStart(2, '0') + '-' + tag(x, 'dealDay').padStart(2, '0'),
           road: tag(x, 'roadNm') || tag(x, 'roadnm'), rbon: tag(x, 'roadNmBonbun') || tag(x, 'roadnmbonbun'),
         };
-        if (kind === 'trade')
-          items.push({ ...base, price: num(tag(x, 'dealAmount')), aptDong: tag(x, 'aptDong'), cancelled: !!tag(x, 'cdealType'), via: tag(x, 'dealingGbn') });
+        if (!isRent(kind))
+          items.push({ ...base, price: num(tag(x, 'dealAmount')), aptDong: tag(x, 'aptDong'), cancelled: !!tag(x, 'cdealType'), via: tag(x, 'dealingGbn'), own: tag(x, 'ownershipGbn') });
         else
           items.push({ ...base, deposit: num(tag(x, 'deposit')), monthly: num(tag(x, 'monthlyRent')), contract: tag(x, 'contractType') });
       }
