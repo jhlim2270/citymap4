@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>분당 수내 파크타운 3D 모형</title>
-<meta name="claude:search" content="분당 정자·구미·수내·서현·이매·백현·삼평동 아파트 단지를 3D 모형으로 옮기고, 단지와 동, 층, 창 방향을 고르면 그 층 창가에서 보이는 조망을 미리 보는 부동산 조망 지도 시제품. 건물을 눌러 동과 층을 고르고 낮, 노을, 밤 조명으로 바꿔 볼 수 있고, 단지별 최근 실거래가와 지적도 필지 경계, 지목에 따른 땅 표현을 보여 준다. 층별 뷰, 아파트 조망 시뮬레이션.">
+<meta name="claude:search" content="분당 정자·구미·이매·수내·서현·백현·삼평동 아파트 단지를 3D 지도로 옮겨, 동과 층을 고르면 그 집 창밖 조망을 보여 주고 실거래가와 지적도를 함께 띄웁니다. 단지마다 외벽 색은 카카오맵 로드뷰 사진을 보고 맞췄습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -480,10 +480,76 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   var VW=[], VWH={}, VWLAB={}, VWNAME={};
   function vwKey(i){var G=VWG[i]; return G[0]==='='?G[1]:'v'+i;}
   function vwLabel(i){var G=VWG[i]; return G[1]+' · '+G[2]+' '+G[3];}
-  // facade scheme: 판교 (2009 on) and new towers in the modern white and charcoal; 1990s Bundang complexes spread over the old schemes
-  var VWOLD=['pt','cheonggu','byeoksan','sangrok','sibeom','lg','jugong'];
-  function vwScheme(i){var G=VWG[i]; if(G[0]==='=') return GRP[G[1]]||'pt'; if(/판교|백현|봇들|더샵|아이파크|푸르지오|팰리스|쉐르빌|THE SHARP/.test(G[1])) return 'sharp';
-    var h=0; String(G[1]+G[2]+G[3]).split('').forEach(function(ch){h=(h*31+ch.charCodeAt(0))%9973;}); return VWOLD[h%VWOLD.length];}
+  // facade schemes read from Kakao Map road view panoramas, one survey per complex (2026-08/09 street views where the
+  // blocks were visible, otherwise the 2009-2015 views from inside the complex); colours picked from the photos
+  var VWS={
+    white:{wall:'#eeeeea',end:'#e8e8e3',base:'#5d6266',baseF:2,mix:.3,hue:205},
+    white_grey:{wall:'#e6e7e5',end:'#dcdedd',base:'#5d6266',baseF:2,mix:.35,hue:208,endStripe:'#a9adb0'},
+    beige:{wall:'#eadfca',end:'#e1d4bc',base:'#7a6a58',baseF:2,mix:.2,hue:200,endStripe:'#b89f80'},
+    ivory:{wall:'#efe7d4',end:'#e8dec8',base:'#6e665c',baseF:2,mix:.25,hue:200},
+    tan:{wall:'#dccbac',end:'#c9b08a',base:'#6e5f4e',baseF:2,mix:.15,hue:30,vStripe:'#bca07a'},
+    beige_tan:{wall:'#ecdfbe',end:'#e3d1aa',base:'#6e5f4e',baseF:2,mix:.2,hue:200,vStripe:'#b8935f',endStripe:'#b8935f',crown:'#f3f1ea'},
+    peach:{wall:'#f0decd',end:'#e9c7ae',base:'#8a5a46',baseF:2,mix:.2,hue:200,low:'#e2b096',lowF:4,endStripe:'#d89a7c'},
+    salmon_curve:{wall:'#f1e4d8',end:'#e3a98d',base:'#7a5a4a',baseF:2,mix:.2,hue:200,vStripe:'#e6b9a0'},
+    white_pinkbase:{wall:'#eeebe6',end:'#ebe6e1',base:'#6b5a52',baseF:1,mix:.25,hue:205,low:'#e6c0b0',lowF:5},
+    white_pinkband:{wall:'#efece8',end:'#ece8e4',base:'#6b5a52',baseF:1,mix:.25,hue:205,low:'#e7b8ac',lowF:8,lowAlt:true},
+    white_pinkstripe:{wall:'#eeeeea',end:'#ebe9e5',base:'#5d6266',baseF:2,mix:.3,hue:205,endStripe:'#e0a593'},
+    white_beige:{wall:'#eeebe4',end:'#e7e1d5',base:'#6e665c',baseF:2,mix:.3,hue:205,vStripe:'#d6c7ae',endStripe:'#cbb89a'},
+    white_teal:{wall:'#eef0ee',end:'#e6e9e8',base:'#55595c',baseF:2,mix:.75,hue:185,endStripe:'#9fb9b8'},
+    white_brownstripe:{wall:'#ece8e0',end:'#e6e0d6',base:'#6b4a3a',baseF:1,mix:.25,hue:205,vStripe:'#a86a4c',endStripe:'#a86a4c'},
+    cream_dark:{wall:'#e8dcc4',end:'#e2d4b9',base:'#5b5248',baseF:2,mix:.15,hue:210,vStripe:'#4a4f55'},
+    bronze_band:{wall:'#e3d7c0',end:'#ddd0b6',base:'#5b4a3c',baseF:2,mix:.1,hue:30,frame:'#5b4a3c'},
+    taupe:{wall:'#bdb2a4',end:'#b0a495',base:'#5d5750',baseF:2,mix:.15,hue:200,vStripe:'#8f8476'},
+    mauve_low:{wall:'#dccbc4',end:'#d3bfb6',base:'#7a5a4a',baseF:1,mix:.1,hue:200},
+    villa_cream:{wall:'#ebe1cc',end:'#e4d8c0',base:'#8a6a52',baseF:1,mix:.1,hue:30,roof:0x6e4a36},
+    villa_brick:{wall:'#e9dfc9',end:'#e2d6bd',base:'#6e4636',baseF:1,mix:.1,hue:30,low:'#8e5541',lowF:3,brick:true,roof:0x5e3f30},
+    modern_white:{wall:'#f1f1ef',end:'#e9e9e7',base:'#3b4045',baseF:2,mix:.25,hue:210,vStripe:'#4a5057',endStripe:'#4a5057',roof:0x3b4045},
+    pangyo_white:{wall:'#f0f0ee',end:'#e7e7e5',base:'#55595c',baseF:3,mix:.6,hue:200,roof:0x6b7075},
+    pangyo_brownbase:{wall:'#eeeeec',end:'#e6e5e2',base:'#5e4a3c',baseF:3,mix:.45,hue:205,vStripe:'#b3aaa0',endStripe:'#8a7a6c',roof:0x6b625a},
+    pangyo_tan:{wall:'#ece6da',end:'#ddd0b8',base:'#6e5c4a',baseF:3,mix:.35,hue:205,vStripe:'#c4ad8a',roof:0x7a6a58},
+    pangyo_accent:{wall:'#eeeeec',end:'#e6e5e2',base:'#5e4a3c',baseF:3,mix:.45,hue:205,endStripe:'#e09a3a',roof:0x6b625a},
+    pangyo_brick:{wall:'#eeeeec',end:'#e6e5e2',base:'#7a3e2a',baseF:1,mix:.6,hue:190,low:'#b8603e',lowF:5,brick:true,roof:0x6b625a},
+    glass_tower:{wall:'#cfdcdf',end:'#b9c9ce',base:'#3b4045',baseF:3,mix:.95,hue:190,frame:'#eef2f2',roof:0x5b636a}
+  };
+  var VWMAP=('white beige villa_brick white_beige salmon_curve ivory white white white_pinkbase beige_tan tan white_pinkstripe white white_grey white '+
+    'villa_cream modern_white pangyo_tan modern_white villa_cream pangyo_brownbase pangyo_brownbase pangyo_tan pangyo_brownbase pangyo_white pangyo_accent pangyo_white pangyo_accent pangyo_white pangyo_tan '+
+    'pangyo_brick pangyo_brick pangyo_brownbase pangyo_white white_grey white white ivory ivory ivory white_beige white white white white white white glass_tower taupe '+
+    'salmon_curve white beige white white_grey mauve_low white white_pinkband beige white_grey tan white_grey white_pinkbase white white_teal white '+
+    'white white glass_tower white_brownstripe white_grey white_teal white modern_white white peach white white_teal bronze_band cream_dark peach white_pinkbase cream_dark').split(' ');
+  function vwCanvas(S,w,h,fl,isEnd){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d'),r=rnd(53+w),fh=h/MAXF,bw=w/4;
+    g.fillStyle=isEnd?S.end:S.wall; g.fillRect(0,0,w,h);
+    if(S.low){g.fillStyle=S.low; for(var f=S.baseF||1;f<S.lowF;f++){ if(S.lowAlt&&f%2) continue; g.fillRect(0,h-(f+1)*fh,w,S.lowAlt?fh*.45:fh+1);}
+      if(S.brick){g.fillStyle='rgba(60,30,20,.22)'; for(var y=h-S.lowF*fh;y<h;y+=4){g.fillRect(0,y,w,1); for(var x=(y/4%2)*6;x<w;x+=12) g.fillRect(x,y,1,4);}}}
+    g.fillStyle=S.base; g.fillRect(0,h-(S.baseF||2)*fh,w,(S.baseF||2)*fh);
+    if(isEnd){ if(S.endStripe){g.fillStyle=S.endStripe; g.fillRect(w*.42,0,w*.16,h-(S.baseF||2)*fh);}
+      g.fillStyle='rgba(0,0,0,.05)'; for(var f2=0;f2<MAXF;f2++) g.fillRect(0,h-(f2+1)*fh,w,1);
+      // small stair-hall windows up the middle of the end wall
+      g.fillStyle='rgba(40,46,52,.55)'; for(f2=S.baseF||2;f2<MAXF;f2++) g.fillRect(w*.12,h-(f2+1)*fh+fh*.35,w*.1,fh*.35);
+    } else {
+      if(S.vStripe){g.fillStyle=S.vStripe; g.fillRect(0,0,bw*.22,h-(S.baseF||2)*fh);}
+      g.fillStyle='rgba(0,0,0,.07)'; for(var q=0;q<4;q++) g.fillRect(q*bw,0,1,h);
+      for(var f3=S.baseF||2;f3<MAXF;f3++){var yy=h-(f3+1)*fh;
+        for(var b=0;b<4;b++){var x0=b*bw+(b===0&&S.vStripe?bw*.24:bw*.1), ww=b*bw+bw*.9-x0, qq=r();
+          g.fillStyle=qq<S.mix*.55?'hsl('+(S.hue-14+r()*14)+',30%,'+(46+r()*12)+'%)':qq<S.mix?'hsl('+(S.hue+r()*12)+',34%,'+(62+r()*10)+'%)':'hsl('+(S.hue+r()*8)+',22%,'+(24+r()*9)+'%)';
+          g.fillRect(x0,yy+fh*.28,ww,fh*.5);
+          if(S.frame){g.strokeStyle=S.frame;g.lineWidth=1.5;g.strokeRect(x0,yy+fh*.28,ww,fh*.5);}
+          g.fillStyle='rgba(255,255,255,.16)'; g.fillRect(x0,yy+fh*.28,ww,2);
+          g.fillStyle='rgba(20,24,28,.5)'; g.fillRect(x0+ww/2-.5,yy+fh*.28,1,fh*.5);
+          g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(x0-1,yy+fh*.8,ww+2,1.2);}          // balcony rail line
+        g.fillStyle='rgba(0,0,0,.10)'; g.fillRect(0,yy+fh-2,w,2);}
+    }
+    var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.wrapS=THREE.RepeatWrapping; t.wrapT=THREE.ClampToEdgeWrapping; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); return t;}
+  Object.keys(VWS).forEach(function(k){var S=VWS[k];
+    S.matW=new THREE.MeshStandardMaterial({map:vwCanvas(S,128,1024),roughness:.62,metalness:S.frame?.2:.08,emissive:L(0xffffff),emissiveMap:litTex,emissiveIntensity:0});
+    S.plain=new THREE.MeshStandardMaterial({map:vwCanvas(S,64,512,0,true),roughness:.9,metalness:0});
+    S.roofMat=std(S.roof||parseInt(S.end.slice(1),16),.8); if(S.crown) S.crownMat=std(parseInt(S.crown.slice(1),16),.85); glow.push(S.matW);});
+  // end walls: the texture spans the whole width, so the painted stripe sits in the middle
+  function wallsEnd(poly,y0,y1,floors){var p=area(poly)>0?poly.slice().reverse():poly,pos=[],nor=[],uv=[],vTop=floors/MAXF;
+    for(var i=0;i<p.length;i++){var a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.sqrt(dx*dx+dz*dz)||1; if(len>=14) continue;
+      pos.push(a[0],y0,a[1], b[0],y0,b[1], b[0],y1,b[1], a[0],y0,a[1], b[0],y1,b[1], a[0],y1,a[1]); for(var k=0;k<6;k++) nor.push(-dz/len,0,dx/len);
+      uv.push(0,0,1,0,1,vTop,0,0,1,vTop,0,vTop);}
+    var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); return g;}
+  function vwScheme(i){var G=VWG[i]; if(G[0]==='=') return SCH[GRP[G[1]]||'pt']; return VWS[VWMAP[i]]||VWS.white;}
   VWB.split('|').forEach(function(l){var a=l.split(';'),gi=+a[0],k=vwKey(gi); VW.push({own:true,vw:true,vg:gi,name:a[1]+(k?'@'+k:''),floors:Math.max(3,+a[2]),poly:P2(a[3])});});
   // spatial hash of footprints (50 m cells), for keeping the generic city buildings and trees out of them
   VW.forEach(function(b,i){var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; b.poly.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1]);});
@@ -495,12 +561,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   function vwAdd(mat,geo,dy){var g=geo.index?geo.toNonIndexed():geo; g.translate(0,dy,0); var e=VWM[mat.uuid]||(VWM[mat.uuid]={mat:mat,pos:[],nor:[],uv:[]}),
       P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv?g.attributes.uv.array:new Float32Array(P.length/3*2);
     for(var i=0;i<P.length;i++){e.pos.push(P[i]);e.nor.push(N[i]);} for(i=0;i<U.length;i++) e.uv.push(U[i]);}
-  VW.forEach(function(b){var S=SCH[vwScheme(b.vg)], p=b.poly, hs=p.map(function(q){return H(q[0],q[1]);}), hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, hmin=Math.min.apply(null,hs),
+  VW.forEach(function(b){var S=vwScheme(b.vg), p=b.poly, hs=p.map(function(q){return H(q[0],q[1]);}), hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, hmin=Math.min.apply(null,hs),
       base=GROUND+PIL, top=base+b.floors*FLOOR_H;
     b.top=top+hb; b.c=centre(p);
     vwAdd(stone,walls(p,GROUND-(hb-hmin)-1.5,base,stone).geometry,hb);
     var wf=walls(p,base,top,S.matW,b.floors,function(len){return len>=14;}); if(wf.geometry.index.count) vwAdd(S.matW,wf.geometry,hb);
-    var we=walls(p,base,top,S.plain,0,function(len){return len<14;}); if(we.geometry.index.count) vwAdd(S.plain,we.geometry,hb);
+    if(S.endWall===undefined){var ge=wallsEnd(p,base,top,b.floors); if(ge.attributes.position.count) vwAdd(S.plain,ge,hb);} else {var we=walls(p,base,top,S.plain,0,function(len){return len<14;}); if(we.geometry.index.count) vwAdd(S.plain,we.geometry,hb);}
+    if(S.crownMat) vwAdd(S.crownMat,walls(grow(p,1.004),top-2*FLOOR_H,top-.3,S.crownMat).geometry,hb);
     vwAdd(S.roofMat,walls(grow(p,1.02),top-.3,top+1.2,S.roofMat).geometry,hb);
     var cp=cap(p,0,roofMat); vwAdd(roofMat,cp.geometry,top+hb);});
   Object.keys(VWM).forEach(function(k){var e=VWM[k],g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(e.pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(e.nor,3));
