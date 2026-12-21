@@ -272,7 +272,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
       <li>층을 바꾸면 강조도 바로 바뀌니, 저층·고층 가격 차이를 비교해 보세요.</li></ol>
       <p class="hp-n">줄이 그어진 거래는 해제된 거래예요. 계약 후 30일 안에 신고하므로 최근 한 달 거래는 덜 올라와 있고, 동·호수는 공개되지 않습니다. 호가가 아닌 신고가입니다.</p></div>
     <div class="hp-s"><h3><i>05</i>그 밖의 버튼</h3>
-      <ul><li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>학교</b>와 <b>단지 안 구역</b> 같은 세부 이름은 처음엔 꺼져 있습니다. 이 칸도 접을 수 있어요.</li>
+      <ul><li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
       <li><b>지적도</b> 필지 경계선 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
       <li>패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM, 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
@@ -285,7 +285,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <button type="button" data-k="stn">역</button><button type="button" data-k="apt">아파트 단지 이름</button><button type="button" data-k="dong">동 번호 <small>가까이서</small></button>
     <button type="button" data-k="bld">주요 건물</button><button type="button" data-k="nat">하천·공원·산</button>
     <p class="lp-g">세부</p>
-    <button type="button" data-k="sch">학교</button><button type="button" data-k="sub">단지 안 구역 <small>롯데·대림 등</small></button>
+    <button type="button" data-k="sch">학교</button><button type="button" data-k="sub">단지별 이름 <small>마을 안 1단지·2단지 등</small></button>
   </div>
 </section>
 <p class="hint">한 손가락(마우스 왼쪽)으로 이동 · 두 손가락(오른쪽 버튼)으로 돌리고 기울이기 · 휠·핀치로 확대 · 두 번 탭하면 그곳으로 · 키보드 WASD·QE·RF · 탄천·하천·지하철 노선과 역 위치는 OpenStreetMap, 지형은 Copernicus DEM · 동과 학교 윤곽은 카카오맵 지도와 OpenStreetMap 기여자 자료, 땅의 높낮이는 Copernicus DEM으로 그렸어요 · 외벽과 조경, 주변 풍경은 대략적입니다</p>
@@ -1036,8 +1036,17 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   // drop the street and footbridge names that only existed around Sunae, and sort every label into a kind
   var LDROP={'내정로':1,'돌마로':1,'수내로':1,'백현로':1,'도담관':1,'공원 연결 육교':1,'수내역':1};
   LABELS=LABELS.filter(function(l){return !(LDROP[l[0]]&&!l[4]);});
-  var LSUB={'롯데':1,'대림':1,'서안':1,'삼익':1}, LNAT=/천$|산$|공원$/, LBLD={'분당두산타워':1,'네이버 1784':1,'KT 본사':1,'HD현대 글로벌R&D센터':1,'SK U-타워':1,'금융결제원':1,'휴맥스':1,'분당서울대병원':1};
+  var LSUB={'롯데':1,'대림':1,'서안':1,'삼익':1}, LNAT=/천$|공원$|^불곡산$|^영장산$/, LBLD={'분당두산타워':1,'네이버 1784':1,'KT 본사':1,'HD현대 글로벌R&D센터':1,'SK U-타워':1,'금융결제원':1,'휴맥스':1,'분당서울대병원':1};
   LABELS.forEach(function(l){l[5]=l[4]===2?'dong':/역$/.test(l[0])&&l[4]?'stn':/학교$/.test(l[0])?'sch':LSUB[l[0]]?'sub':LBLD[l[0]]?'bld':LNAT.test(l[0])?'nat':'apt';});
+  // integrated villages (양지마을, 푸른마을, 까치마을 …): one name per village, like 파크타운; the per-complex names
+  // (1단지 금호, 벽산 …) move to 단지 안 구역. Parts more than 700 m apart get their own village name.
+  (function(){var VG={}, add=[];
+    LABELS.forEach(function(l){if(l[5]!=='apt') return; var m=/^([가-힣]+?(?:마을|촌))/.exec(l[0])||/^(시범단지)/.exec(l[0]); if(!m) return; (VG[m[1]]=VG[m[1]]||[]).push(l);});
+    Object.keys(VG).forEach(function(v){var ls=VG[v], cl=[];
+      ls.forEach(function(l){var c=null; cl.forEach(function(k){if(!c&&Math.hypot(k.x-l[1],k.z-l[3])<700) c=k;}); if(!c){c={x:l[1],z:l[3],m:[]}; cl.push(c);} c.m.push(l); c.x=c.m.reduce(function(s,q){return s+q[1];},0)/c.m.length; c.z=c.m.reduce(function(s,q){return s+q[3];},0)/c.m.length;});
+      if(ls.length<2&&ls[0][0]===v) return;
+      cl.forEach(function(c){var y=0; c.m.forEach(function(l){y=Math.max(y,l[2]); l[5]='sub';}); add.push([v,c.x,y+12,c.z,1,'apt']);});});
+    add.forEach(function(l){LABELS.push(l);});})();
   var LCAT={stn:1,apt:1,dong:1,bld:1,nat:1,sub:0,sch:0}; try{var lc=JSON.parse(localStorage.getItem('cm4-lab')||'null'); if(lc) Object.keys(LCAT).forEach(function(k){if(k in lc) LCAT[k]=lc[k];});}catch(e){}
   window.__setLab=function(k,on){LCAT[k]=on?1:0; try{localStorage.setItem('cm4-lab',JSON.stringify(LCAT));}catch(e){} if(!on) labelEls.forEach(function(e,i){if(LABELS[i][5]===k) e.style.display='none';});};
   window.__labOn=function(k){return !!LCAT[k];};
