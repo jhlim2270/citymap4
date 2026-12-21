@@ -23,7 +23,7 @@ export default {
       new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(origin), ...extra } });
 
     const kind = url.pathname.replace(/^\/+|\/+$/g, '');
-    if (kind === 'parcel') return parcel(url, env, ctx, json, origin);
+    if (kind === 'parcel') return parcel(url, env, ctx, json, origin, req.cf);
     const lawd = url.searchParams.get('lawd') || '41135', ym = url.searchParams.get('ym') || '';
     if (!SRC[kind]) return json({ error: '주소는 /trade 또는 /rent 입니다. 예: /trade?lawd=41135&ym=202611' }, 404);
     if (!/^\d{5}$/.test(lawd) || !/^\d{6}$/.test(ym)) return json({ error: 'lawd(5자리 숫자)와 ym(예: 202611)을 넣어 주세요' }, 400);
@@ -62,7 +62,8 @@ export default {
 };
 
 // 브이월드 2D 데이터 API: 연속지적도(LP_PA_CBND_BUBUN)를 경도·위도 범위로 받아 필지 번호, 지번, 경계만 돌려줍니다.
-async function parcel(url, env, ctx, json, origin) {
+async function parcel(url, env, ctx, json, origin, cf) {
+  const req_colo = () => (cf && cf.colo) || '';
   const b = (url.searchParams.get('bbox') || '').split(',').map(Number);
   if (b.length !== 4 || b.some(Number.isNaN) || b[2] <= b[0] || b[3] <= b[1] || b[2] - b[0] > 0.025 || b[3] - b[1] > 0.02)
     return json({ error: 'bbox=최소경도,최소위도,최대경도,최대위도 (가로 0.025도, 세로 0.02도 이내)' }, 400);
@@ -78,8 +79,9 @@ async function parcel(url, env, ctx, json, origin) {
     for (let page = 1; page <= 10; page++) {
       const q = 'https://api.vworld.kr/req/data?service=data&version=2.0&request=GetFeature&format=json&errorformat=json&size=1000&page=' + page +
         '&data=LP_PA_CBND_BUBUN&geometry=true&attribute=true&crs=EPSG:4326&geomFilter=BOX(' + box + ')&key=' + encodeURIComponent(env.VWORLD_KEY) + '&domain=' + encodeURIComponent(domain);
-      let j;
-      try { j = await (await fetch(q)).json(); } catch (e) { lastErr = { msg: '브이월드 응답을 읽지 못했습니다' }; break; }
+      let j, res, txt = '';
+      try { res = await fetch(q, { headers: { Referer: 'https://www.citymap4.com/' } }); txt = await res.text(); j = JSON.parse(txt); }
+      catch (e) { lastErr = { msg: '브이월드 응답을 읽지 못했습니다', detail: e && e.message, status: res && res.status, body: txt.slice(0, 300) }; break; }
       const r = j && j.response;
       if (!r || r.status === 'ERROR') { lastErr = { code: r && r.error && r.error.code, msg: r && r.error && r.error.text }; break; }
       if (r.status === 'NOT_FOUND') break;
@@ -90,7 +92,7 @@ async function parcel(url, env, ctx, json, origin) {
     }
     if (!lastErr) break;
   }
-  if (lastErr) return json({ error: '브이월드가 오류를 돌려줬습니다', ...lastErr }, 502);
+  if (lastErr) return json({ error: '브이월드가 오류를 돌려줬습니다', ...lastErr, colo: req_colo(url) }, 502);
   const out = json({ bbox: box, count: feats.length, features: feats }, 200, { 'Cache-Control': 'public, max-age=604800' });
   ctx.waitUntil(cache.put(ck, out.clone()));
   return out;
