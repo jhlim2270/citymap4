@@ -137,6 +137,17 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .px-r{border-top:1px solid var(--hair);font-size:12.5px}
 .px-d{font-family:var(--mono);font-size:11.5px}
 .px-v{font-family:var(--mono)}
+.vp-tr{display:flex;flex-direction:column;gap:8px;border-top:1.5px solid var(--ink);padding-top:14px}
+.tr-t{margin:6px 0 0;font:700 10.5px var(--mono);letter-spacing:.06em;color:var(--ink-dim)}
+.tr-svg{width:100%;height:auto;display:block;border:1.5px solid var(--ink);background:#fffefb}
+.tr-svg text{font:600 9px var(--mono);fill:#6f6e69}
+.tr-ch{font-family:var(--mono);font-size:11.5px}
+.tr-box{display:flex;flex-direction:column;gap:4px}
+.tr-f{display:grid;grid-template-columns:1fr 1.2fr;gap:6px}
+.tr-f select,.tr-f input{font:inherit;font-size:12.5px;color:var(--ink);background:var(--panel);border:1.5px solid var(--ink);border-radius:0;padding:6px 8px;min-height:36px;min-width:0}
+.tr-g .px-r{display:block}
+.tr-pick{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit}
+.tr-pick:hover .px-i{text-decoration:underline}
 .px-r.near{background:var(--hl)}.px-r.near .px-v{color:var(--ink)}
 /* help panel: its own card under the controls panel on wide screens, a sheet over the map on phones */
 .hp{position:fixed;left:344px;top:16px;width:380px;max-width:calc(100% - 360px);max-height:calc(100% - 120px);overflow:auto;box-sizing:border-box;background:var(--panel);color:var(--ink);
@@ -272,7 +283,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
       <li>층을 바꾸면 강조도 바로 바뀌니, 저층·고층 가격 차이를 비교해 보세요.</li></ol>
       <p class="hp-n">줄이 그어진 거래는 해제된 거래예요. 계약 후 30일 안에 신고하므로 최근 한 달 거래는 덜 올라와 있고, 동·호수는 공개되지 않습니다. 호가가 아닌 신고가입니다.</p></div>
     <div class="hp-s"><h3><i>05</i>그 밖의 버튼</h3>
-      <ul><li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
+      <ul><li>패널 맨 아래 <b>분당구 유형별 실거래가</b>에서 아파트·오피스텔·빌라·단독·다가구·분양권의 최근 12개월 거래와 월별 3.3㎡당 중간값 추이를 볼 수 있어요. 동과 건물 이름으로 좁혀 보고, 거래가 많은 건물을 누르면 그 건물만 보여요.</li>
+      <li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
       <li><b>지적도</b> 필지 경계선 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
       <li>패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM, 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
@@ -1601,6 +1613,82 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   var hot=window.claude&&window.claude.hot;
   if(hot&&hot.snapshot) hot.snapshot(function(){return {id:cur.D&&cur.D.id,f:cur.f,k:cur.D?facesOf(cur.D).indexOf(cur.face):-1,v:viewing};});
   if(hot&&hot.ready) hot.ready(startView); else startView((hot&&hot.data)||{});
+
+  // ---------- monthly trend chart (median per month, with deal counts as bars) ----------
+  function med(a){if(!a.length) return null; a=a.slice().sort(function(x,y){return x-y;}); var m=a.length>>1; return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+  function trendSVG(rows,val,unit){
+    var ms=pxMonths().slice().reverse(), by={}; ms.forEach(function(m){by[m]=[];});
+    rows.forEach(function(t){var k=String(t.date||'').slice(0,7).replace('-',''); var v=val(t); if(by[k]&&v!=null&&isFinite(v)) by[k].push(v);});
+    var pts=ms.map(function(m){return {m:m,v:med(by[m]),n:by[m].length};}), vs=pts.filter(function(p){return p.v!=null;}).map(function(p){return p.v;});
+    if(vs.length<2) return '<p class="px-msg">월별 추이를 그리기엔 거래가 부족합니다.</p>';
+    var W=280,Hh=118,L=16,R=16,T=14,B=20, lo=Math.min.apply(null,vs), hi=Math.max.apply(null,vs), pad=(hi-lo)*.15||hi*.05; lo-=pad; hi+=pad;
+    var nmax=Math.max.apply(null,pts.map(function(p){return p.n;}))||1, dx=(W-L-R)/(ms.length-1);
+    var X=function(i){return L+i*dx;}, Y=function(v){return T+(Hh-T-B)*(1-(v-lo)/(hi-lo));};
+    var s='<svg class="tr-svg" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="월별 중간값 추이">';
+    pts.forEach(function(p,i){var bh=(Hh-T-B)*.45*p.n/nmax; s+='<rect x="'+(X(i)-5).toFixed(1)+'" y="'+(Hh-B-bh).toFixed(1)+'" width="10" height="'+bh.toFixed(1)+'" fill="#e4e2dc"/>';});
+    var d=''; pts.forEach(function(p,i){if(p.v==null) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1);});
+    s+='<path d="'+d+'" fill="none" stroke="#141414" stroke-width="2"/>';
+    pts.forEach(function(p,i){if(p.v!=null) s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="2.6" fill="#141414"><title>'+p.m.slice(0,4)+'.'+p.m.slice(4)+' 중간값 '+man(p.v)+unit+' · '+p.n+'건</title></circle>';});
+    pts.forEach(function(p,i){if(i%3===0||i===pts.length-1) s+='<text x="'+X(i).toFixed(1)+'" y="'+(Hh-5)+'" text-anchor="middle">'+p.m.slice(2,4)+'.'+p.m.slice(4)+'</text>';});
+    var first=pts.filter(function(p){return p.v!=null;})[0], last=pts.filter(function(p){return p.v!=null;}).slice(-1)[0];
+    s+='</svg>';
+    var ch=first&&last&&first.v?((last.v-first.v)/first.v*100):0;
+    return s+'<p class="px-sum">중간값 '+man(first.v)+' → <b>'+man(last.v)+'</b>'+unit+' <span class="tr-ch">'+(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'%</span> · 막대는 월별 거래 건수</p>';
+  }
+  // the chosen complex gets the same chart, under its summary line
+  var _pxDraw=pxDraw;
+  pxDraw=function(){_pxDraw(); if(!cur.D) return; var st=pxData[cur.D.g+'|'+pxMode]; if(!st||st.state!=='ok'||!st.rows.length) return;
+    var rows=st.rows.filter(function(t){return !t.cancelled&&(!pxArea||Math.round(t.area||0)===pxArea);});
+    var html=pxMode==='trade'?trendSVG(rows,function(t){return t.price;},''):trendSVG(rows.filter(function(t){return !t.monthly;}),function(t){return t.deposit;},' (전세 보증금)');
+    var list=pxBox.querySelector('.px-list'); var div=document.createElement('div'); div.className='tr-box'; div.innerHTML='<p class="tr-t">월별 '+(pxMode==='trade'?'매매가':'전세 보증금')+' 중간값'+(pxArea?' · '+pxArea+'㎡':'')+'</p>'+html;
+    if(list) pxBox.insertBefore(div,list); else pxBox.appendChild(div);};
+
+  // ---------- 분당구 전체 유형별 실거래가: 아파트·오피스텔·빌라·단독다가구·분양권 ----------
+  var TY={apt:{n:'아파트',t:'trade',r:'rent'},offi:{n:'오피스텔',t:'offi-trade',r:'offi-rent'},rh:{n:'빌라',t:'rh-trade',r:'rh-rent'},sh:{n:'단독·다가구',t:'sh-trade',r:'sh-rent'},silv:{n:'분양권',t:'silv'}};
+  var tr={ty:'offi',mode:'trade',umd:'',q:'',data:{}}, trBox=document.createElement('div'); trBox.className='vp-tr'; trBox.id='vp-tr';
+  pxBox.parentNode.insertBefore(trBox,pxBox.nextSibling);
+  function trKind(){var T=TY[tr.ty]; return tr.mode==='rent'&&T.r?T.r:T.t;}
+  function trLoad(kind){if(tr.data[kind]) return; tr.data[kind]={state:'load'};
+    Promise.all(pxMonths().map(function(ym){return pxGet(kind,ym).then(function(j){return j.items||[];},function(){return null;});})).then(function(all){
+      var ok=all.filter(function(a){return a;}); if(!ok.length){tr.data[kind]={state:'err'}; trDraw(); return;}
+      var rows=[].concat.apply([],ok); rows.sort(function(a,b){return a.date<b.date?1:-1;}); tr.data[kind]={state:'ok',rows:rows,missing:all.length-ok.length}; trDraw();});}
+  function py(t){return t.area?3.3058/t.area:null;}
+  function trDraw(){
+    var kind=trKind(), st=tr.data[kind]; if(!st){trLoad(kind); st=tr.data[kind];}
+    var h='<div class="px-head"><span class="px-t">분당구 유형별 실거래가</span>'+(TY[tr.ty].r?'<div class="px-seg" role="group" aria-label="거래 종류"><button type="button" data-tm="trade" aria-pressed="'+(tr.mode==='trade')+'">매매</button><button type="button" data-tm="rent" aria-pressed="'+(tr.mode==='rent')+'">전월세</button></div>':'')+'</div>';
+    h+='<div class="px-chips" role="group" aria-label="주거 유형">'; Object.keys(TY).forEach(function(k){h+='<button type="button" data-ty="'+k+'" aria-pressed="'+(tr.ty===k)+'">'+TY[k].n+'</button>';}); h+='</div>';
+    if(st.state==='load') h+='<p class="px-msg">불러오는 중…</p>';
+    else if(st.state==='err') h+='<p class="px-msg">자료를 불러오지 못했습니다. 공공데이터포털에서 이 유형의 활용신청이 승인됐는지, www.citymap4.com 에서 열었는지 확인해 주세요.</p>';
+    else{
+      var umds={}; st.rows.forEach(function(t){if(t.umd) umds[t.umd]=1;});
+      h+='<div class="tr-f"><select id="tr-umd" aria-label="법정동"><option value="">분당구 전체</option>'+Object.keys(umds).sort().map(function(u){return '<option'+(u===tr.umd?' selected':'')+'>'+esc(u)+'</option>';}).join('')+'</select>'+
+        '<input id="tr-q" type="search" placeholder="건물·단지 이름 검색" value="'+esc(tr.q)+'" aria-label="건물 이름 검색"></div>';
+      var rows=st.rows.filter(function(t){return !t.cancelled&&(!tr.umd||t.umd===tr.umd)&&(!tr.q||String(t.apt||t.type||'').indexOf(tr.q)>=0);});
+      var rent=tr.mode==='rent'&&TY[tr.ty].r, jeonse=rows.filter(function(t){return !t.monthly;});
+      h+='<p class="tr-t">월별 '+(rent?'전세 보증금':'매매가')+' 중간값 (3.3㎡당)</p>';
+      h+=rent?trendSVG(jeonse,function(t){return t.area?t.deposit*3.3058/t.area:null;},'/3.3㎡'):trendSVG(rows,function(t){return t.area?t.price*3.3058/t.area:null;},'/3.3㎡');
+      h+='<p class="px-sum">'+rows.length+'건'+(rent?' (전세 '+jeonse.length+' · 월세 '+(rows.length-jeonse.length)+')':'')+(tr.ty==='sh'?' · 단독·다가구는 지번 일부가 가려져 동네 단위로만 봅니다':'')+'</p>';
+      // buildings with the most deals
+      var g={}; rows.forEach(function(t){var k=(t.apt||t.type||'이름 없음')+'|'+(t.umd||''); (g[k]=g[k]||[]).push(t);});
+      var gl=Object.keys(g).sort(function(a,b){return g[b].length-g[a].length;}).slice(0,12);
+      if(gl.length&&tr.ty!=='sh'){h+='<p class="tr-t">거래가 많은 건물</p><ol class="px-list tr-g">';
+        gl.forEach(function(k){var a=g[k], nm=k.split('|'), v=med(a.map(function(t){return rent?t.deposit:t.price;}).filter(function(x){return x!=null;}));
+          h+='<li class="px-r"><button type="button" class="tr-pick" data-q="'+esc(nm[0])+'"><span class="px-i">'+esc(nm[0])+' <span class="px-d">'+esc(nm[1])+'</span></span><span class="px-v">'+a.length+'건 · '+man(v)+'</span></button></li>';});
+        h+='</ol>';}
+      h+='<p class="tr-t">최근 거래</p><ol class="px-list">';
+      rows.slice(0,30).forEach(function(t){var d=String(t.date||'').split('-'), val=rent?('보증금 '+man(t.deposit)+(t.monthly?' · 월 '+t.monthly.toLocaleString('ko-KR')+'만':'')):man(t.price);
+        h+='<li class="px-r"><span class="px-d">'+esc((d[0]||'').slice(2)+'.'+(d[1]||'')+'.'+(d[2]||''))+'</span><span class="px-i">'+esc(t.apt||t.type||'')+' · '+esc(t.umd||'')+' · '+Math.round(t.area||0)+'㎡'+(t.floor!=null?' · '+t.floor+'층':'')+(t.own?' · '+esc(t.own):'')+'</span><span class="px-v">'+esc(val)+'</span></li>';});
+      h+='</ol>'; if(st.missing) h+='<p class="px-msg">'+st.missing+'개월치를 불러오지 못해 빠진 거래가 있을 수 있습니다.</p>';
+    }
+    trBox.innerHTML=h;
+  }
+  trBox.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.ty){tr.ty=b.dataset.ty; if(!TY[tr.ty].r) tr.mode='trade'; tr.q=''; trDraw();}
+    else if(b.dataset.tm){tr.mode=b.dataset.tm; trDraw();}
+    else if(b.dataset.q!=null){tr.q=b.dataset.q; trDraw();}});
+  trBox.addEventListener('change',function(e){if(e.target.id==='tr-umd'){tr.umd=e.target.value; trDraw();}});
+  var trT=null; trBox.addEventListener('input',function(e){if(e.target.id!=='tr-q') return; clearTimeout(trT); var v=e.target.value; trT=setTimeout(function(){tr.q=v.trim(); trDraw(); var i=document.getElementById('tr-q'); if(i){i.focus(); i.setSelectionRange(i.value.length,i.value.length);}},350);});
+  trDraw();
 
   (function loop(){requestAnimationFrame(loop);var et=clock.getElapsedTime();stepKeys();if(viewing){applyEye();}else{stepFly();controls.update();keepUp();}stepLight();
     skyU.time.value=et; waterT.value=et*.012; precip.step(et);
