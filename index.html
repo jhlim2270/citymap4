@@ -339,6 +339,8 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 @media (max-width:760px){.lp{box-shadow:var(--sh)!important}}
 </style>
 <style id="only-css">
+.vp-u{display:grid!important;grid-template-columns:1fr 1fr}
+.vp-u button{min-height:34px;font-size:13px}
 .lp-body .lp-only{margin-top:6px;border-top:1px solid var(--hair)!important;padding-top:9px!important;font-weight:600}
 .tr-only{align-self:flex-start;min-height:36px;padding:7px 12px;font:600 12.5px var(--font);color:var(--acc);background:var(--panel);border:1px solid var(--acc);cursor:pointer}
 .tr-only:hover{background:var(--hl)}
@@ -355,6 +357,7 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
     <div class="vp-btns"><button type="button" id="hp-tog" class="vp-tog vp-help" aria-expanded="false" aria-controls="hp">사용법</button><button type="button" id="vp-tog" class="vp-tog" aria-expanded="true" aria-controls="vp-body">접기</button></div>
   </div>
   <div class="vp-body" id="vp-body">
+    <div class="vp-f"><span id="vp-ul">단지 묶음</span><div class="px-seg vp-u" id="vp-u" role="group" aria-labelledby="vp-ul"><button type="button" data-u="all" aria-pressed="true">통합 단지</button><button type="button" data-u="sub" aria-pressed="false">세부 단지</button></div></div>
     <div class="vp-row2">
       <label class="vp-f"><span>단지</span><select id="vp-g"></select></label>
       <label class="vp-f"><span>동</span><select id="vp-d"></select></label>
@@ -385,7 +388,7 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
       <li><b>위에서 보기</b>는 북쪽을 위로 둔 항공 시점이에요. 필지 경계(지적도)도 함께 켜집니다.</li>
       <li><b>낮·노을·밤</b>과 <b>맑음~안개</b>로 시간과 날씨를 바꿀 수 있어요.</li></ul></div>
     <div class="hp-s"><h3><i>03</i>내 층에서 보이는 조망</h3>
-      <ol><li>왼쪽 위 칸에서 <b>단지</b>와 <b>동</b>을 고르세요. 지도에서 건물을 바로 눌러도 됩니다.</li>
+      <ol><li>왼쪽 위 칸에서 <b>단지</b>와 <b>동</b>을 고르세요. <b>통합 단지</b>는 파크타운·양지마을처럼 마을 전체를, <b>세부 단지</b>는 파크타운 대림·양지마을 5단지처럼 단지 하나씩을 골라 실거래가를 따로 보여 줘요. 지도에서 건물을 바로 눌러도 됩니다.</li>
       <li><b>층</b>은 막대를 끌거나 <b>−</b> <b>+</b>로 한 층씩 고릅니다.</li>
       <li><b>창 방향</b>(남향·동향 등)을 고르고 <b>이 층에서 보기</b>를 누르세요.</li>
       <li>그 층 창가에서 끌어서 둘러보고, 휠·핀치로 당겨 봅니다. <b>밖에서 보기</b>나 <kbd>Esc</kbd>로 돌아옵니다.</li></ol></div>
@@ -1231,6 +1234,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   LABELS=LABELS.filter(function(l){return !(LDROP[l[0]]&&!l[4]);});
   var LSUB={'롯데':1,'대림':1,'서안':1,'삼익':1}, LNAT=/천$|공원$|^불곡산$|^영장산$/, LBLD={'분당두산타워':1,'네이버 1784':1,'KT 본사':1,'HD현대 글로벌R&D센터':1,'SK U-타워':1,'금융결제원':1,'휴맥스':1,'분당서울대병원':1};
   LABELS.forEach(function(l){l[5]=l[5]||(l[4]===2?'dong':/역$/.test(l[0])&&l[4]?'stn':/학교$/.test(l[0])?'sch':LSUB[l[0]]?'sub':LBLD[l[0]]?'bld':LNAT.test(l[0])?'nat':'apt');});
+  LABELS.forEach(function(l){if(LSUB[l[0]]&&l[5]==='sub') l[0]='파크타운 '+l[0]; if(l[0]==='파크타운') l[6]=1;});
   // integrated villages (양지마을, 푸른마을, 까치마을 …): one name per village, like 파크타운; the per-complex names
   // (1단지 금호, 벽산 …) move to 단지 안 구역. Parts more than 700 m apart get their own village name.
   (function(){var VG={}, add=[];
@@ -1238,10 +1242,12 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     Object.keys(VG).forEach(function(v){var ls=VG[v], cl=[];
       ls.forEach(function(l){var c=null; cl.forEach(function(k){if(!c&&Math.hypot(k.x-l[1],k.z-l[3])<700) c=k;}); if(!c){c={x:l[1],z:l[3],m:[]}; cl.push(c);} c.m.push(l); c.x=c.m.reduce(function(s,q){return s+q[1];},0)/c.m.length; c.z=c.m.reduce(function(s,q){return s+q[3];},0)/c.m.length;});
       if(ls.length<2&&ls[0][0]===v) return;
-      cl.forEach(function(c){var y=0; c.m.forEach(function(l){y=Math.max(y,l[2]); l[5]='sub';}); add.push([v,c.x,y+12,c.z,1,'apt']);});});
+      cl.forEach(function(c){var y=0; c.m.forEach(function(l){y=Math.max(y,l[2]); l[5]='sub';}); add.push([v,c.x,y+12,c.z,1,'apt',1]);});});
     add.forEach(function(l){LABELS.push(l);});})();
   var LCAT={stn:1,apt:1,dong:1,bld:1,nat:1,sub:0,sch:0}; try{var lc=JSON.parse(localStorage.getItem('cm4-lab')||'null'); if(lc) Object.keys(LCAT).forEach(function(k){if(k in lc) LCAT[k]=lc[k];});}catch(e){}
   window.__setLab=function(k,on){LCAT[k]=on?1:0; try{localStorage.setItem('cm4-lab',JSON.stringify(LCAT));}catch(e){} if(!on) labelEls.forEach(function(e,i){if(LABELS[i][5]===k) e.style.display='none';});};
+  // 세부 단지로 볼 때는 통합 단지 이름 대신 세부 단지 이름을 띄운다
+  function labShow(l){return l[5]==='sub'?LCAT.sub||(UMODE==='sub'&&LCAT.apt):l[6]&&UMODE==='sub'?0:LCAT[l[5]];}
   window.__labOn=function(k){return !!LCAT[k];};
   var labelBox=document.getElementById('labels'), labelEls=LABELS.map(function(l){var e=document.createElement('span');e.textContent=l[0];if(l[4])e.className=l[4]===2?'dong':'main';if(l[5]==='sch'||l[5]==='sub')e.className=l[5];labelBox.appendChild(e);return e;});
   var showLabels=true, V=new THREE.Vector3();
@@ -1250,7 +1256,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     var w=stage.clientWidth,h=stage.clientHeight;
     for(var i=0;i<LABELS.length;i++){
       V.set(LABELS[i][1],LABELS[i][2],LABELS[i][3]); V.project(camera);
-      var on=LCAT[LABELS[i][5]]&&!(ONLYH&&ONLYH[i])&&V.z<1&&V.z>-1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05&&(LABELS[i][4]!==2||(!viewing&&camera.position.distanceTo(controls.target)<650))&&(LABELS[i][4]!==3||camera.position.distanceTo(controls.target)<1700);
+      var on=labShow(LABELS[i])&&!(ONLYH&&ONLYH[i])&&V.z<1&&V.z>-1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05&&(LABELS[i][4]!==2||(!viewing&&camera.position.distanceTo(controls.target)<650))&&(LABELS[i][4]!==3||camera.position.distanceTo(controls.target)<1700);
       labelEls[i].style.display=on?'block':'none';
       if(on) labelEls[i].style.transform='translate(-50%,-100%) translate('+((V.x+1)/2*w).toFixed(1)+'px,'+((1-V.y)/2*h).toFixed(1)+'px)';
     }
@@ -1453,7 +1459,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // so a face only offers the floors its own part has. Floor height is the model's 3 m; the eye sits 1.6 m above the floor.
   var GNAME={'':'파크타운','양지1':'양지마을 1단지 금호','양지2':'양지마을 2단지 청구','양지3':'양지마을 3단지 금호','양지5':'양지마을 5단지 한양','양지6':'양지마을 6단지 금호·청구','푸른벽산':'푸른마을 벽산','푸른쌍용':'푸른마을 쌍용','푸른신성':'푸른마을 신성'};
   Object.keys(NEWG).forEach(function(k){GNAME[k]=NEWG[k];});
-  VWG.forEach(function(G,i){if(G[0]!=='=') GNAME['v'+i]=vwLabel(i);});
+  VWG.forEach(function(G,i){if(G[0]!=='=') GNAME['v'+i]=G[1]===G[2]+' '+G[3]?G[1]:vwLabel(i);});
   var COMPASS=['북','북동','동','남동','남','남서','서','북서'], DONGS={}, GRPS={};
   OWN.forEach(function(b){
     if(/~p$/.test(b.name)) return;
@@ -1463,6 +1469,30 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     DONGS[id].parts.push(b); DONGS[id].floors=Math.max(DONGS[id].floors,b.floors);
   });
   Object.keys(GRPS).forEach(function(g){GRPS[g].sort(function(a,b){return (parseInt(a.num,10)||0)-(parseInt(b.num,10)||0);});});
+  // 단지를 두 가지로 묶는다. 세부 단지(파크타운 대림, 양지마을 5단지 …)와 통합 단지(파크타운, 양지마을 …). 목록은 법정동별로 나눈다
+  var UMODE='all', SUBS={}, VILS={}, SPLIT={'pt:롯데':'파크타운 롯데','pt:대림':'파크타운 대림','pt:서안':'파크타운 서안','pt:삼익':'파크타운 삼익','pt:주상복합':'파크타운 주상복합동','시범삼성':'시범단지 삼성','시범한신':'시범단지 한신','느티경남':'느티마을 경남연립','느티선경':'느티마을 선경연립'};
+  try{if(localStorage.getItem('cm4-unit')==='sub') UMODE='sub';}catch(e){}
+  Object.keys(SPLIT).forEach(function(k){GNAME[k]=SPLIT[k];});
+  function subKey(D){var n=parseInt(D.num,10)||0;
+    if(D.g==='') return n<=107?'pt:대림':n<=115?'pt:서안':n<=125?'pt:삼익':n<=137?'pt:롯데':'pt:주상복합';
+    if(D.g==='시범삼성한신') return n>=112&&n<=128&&n!==119?'시범한신':'시범삼성';
+    if(D.g==='경남선경') return n<=108?'느티경남':'느티선경';
+    return D.g;}
+  function subPlace(k){var i=/^v(\d+)$/.exec(k); if(i){var G=VWG[+i[1]], m=/^(.+?(?:마을|촌))/.exec(G[1]);
+      return [G[0],G[1]==='판교원로 255'?'판교원마을':m?m[1]:/^아이파크분당/.test(G[1])?'아이파크분당':/건영아파트$/.test(G[1])?'건영아파트':G[1]];}
+    if(/^pt:/.test(k)) return ['수내동','파크타운']; if(/^양지/.test(k)) return ['수내동','양지마을']; if(/^푸른/.test(k)) return ['수내동','푸른마을'];
+    if(/^한솔/.test(k)) return ['정자동','한솔마을']; if(/^상록/.test(k)) return ['정자동','상록마을']; if(/^시범/.test(k)) return ['서현동','시범단지'];
+    if(k==='로얄팰리스') return ['정자동','로얄팰리스']; return ['정자동','느티마을'];}
+  Object.keys(DONGS).forEach(function(id){var D=DONGS[id]; D.s=subKey(D); var S=SUBS[D.s]; if(!S){var p=subPlace(D.s); S=SUBS[D.s]={key:D.s,dong:p[0],v:'V:'+p[0]+':'+p[1],list:[]};
+      (VILS[S.v]=VILS[S.v]||{key:S.v,dong:p[0],name:p[1],subs:[],list:[],dup:false}).subs.push(D.s);}
+    S.list.push(D); D.v=S.v; VILS[D.v].list.push(D);});
+  function dongSort(a,b){return (parseInt(a.num,10)||0)-(parseInt(b.num,10)||0)||(a.num<b.num?-1:1);}
+  Object.keys(SUBS).forEach(function(k){SUBS[k].list.sort(dongSort);});
+  Object.keys(VILS).forEach(function(k){var V=VILS[k], seen={}; V.list.sort(dongSort); V.list.forEach(function(D){if(seen[D.num]) V.dup=true; seen[D.num]=1;});});
+  function unitKey(D){return UMODE==='sub'?D.s:D.v;}
+  function unitList(k){return (VILS[k]||SUBS[k]).list;}
+  function unitName(k){var V=VILS[k]; return V?V.name:(GNAME[k]||k);}
+  function dongName(D){var V=VILS[D.v]; return (UMODE==='all'&&!V.dup?V.name:GNAME[D.s]||D.s)+' '+D.num+'동';}
   // window faces of a block: the long sides of each part's outline, grouped by the way they face
   function facesOf(D){
     if(D.faces) return D.faces; var out=[];
@@ -1506,13 +1536,20 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   }
   var el=function(i){return document.getElementById(i);}, vp=el('vp'), selG=el('vp-g'), selD=el('vp-d'), rng=el('vp-f'), fo=el('vp-fo'), dirBox=el('vp-dir'), goBtn=el('vp-go'), info=el('vp-info'), sum=el('vp-sum'), tog=el('vp-tog'), hintEl=document.querySelector('.hint'), hintOut=hintEl.textContent;
   var HINT_IN='끌어서 둘러보기 · 휠이나 두 손가락으로 확대·축소 · 화살표 키로도 볼 수 있어요 · Esc 키나 「밖에서 보기」로 돌아갑니다 · 단순화한 모형이라 실제 조망과 다를 수 있습니다';
-  // complex list: the first-built complexes, then the VWorld ones grouped by 법정동
-  (function(){var og=document.createElement('optgroup'); og.label='먼저 만든 단지'; selG.appendChild(og);
-    [''].concat(Object.keys(GRPS).filter(function(g){return g!==''&&!/^v\d+$/.test(g);})).forEach(function(g){if(!GRPS[g]) return; var o=document.createElement('option'); o.value=g; o.textContent=GNAME[g]||g; og.appendChild(o);});
-    var by={}; Object.keys(GRPS).filter(function(g){return /^v\d+$/.test(g);}).forEach(function(g){var gu=VWG[+g.slice(1)][0]; (by[gu]=by[gu]||[]).push(g);});
-    Object.keys(by).sort().forEach(function(gu){var o2=document.createElement('optgroup'); o2.label=gu; selG.appendChild(o2);
-      by[gu].forEach(function(g){var o=document.createElement('option'); o.value=g; o.textContent=GNAME[g]; o2.appendChild(o);});});})();
-  function fillDongs(g){selD.textContent=''; GRPS[g].forEach(function(D){var o=document.createElement('option'); o.value=D.id; o.textContent=D.num+'동 ('+D.floors+'층)'; selD.appendChild(o);});}
+  // 단지 목록: 법정동(가나다순) 아래에 통합 단지 또는 세부 단지
+  function buildSel(){var U=UMODE==='sub'?SUBS:VILS, by={}, keep=selG.value; selG.textContent='';
+    Object.keys(U).forEach(function(k){(by[U[k].dong]=by[U[k].dong]||[]).push(k);});
+    Object.keys(by).sort(function(a,b){return a.localeCompare(b,'ko');}).forEach(function(gu){var og=document.createElement('optgroup'); og.label=gu; selG.appendChild(og);
+      by[gu].sort(function(a,b){return unitName(a).localeCompare(unitName(b),'ko',{numeric:true});}).forEach(function(k){var o=document.createElement('option'); o.value=k; o.textContent=unitName(k); og.appendChild(o);});});
+    var want=cur.D?unitKey(cur.D):keep; if(want) selG.value=want;
+    var u=document.getElementById('vp-u'); if(u) u.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.u===UMODE));});}
+  function fillDongs(k){selD.textContent=''; var V=VILS[k], many=V&&V.subs.length>1;
+    function put(list,box){list.forEach(function(D){var o=document.createElement('option'); o.value=D.id; o.textContent=D.num+'동 ('+D.floors+'층)'; box.appendChild(o);});}
+    if(!many){put(unitList(k),selD); return;}
+    V.subs.slice().sort(function(a,b){return (GNAME[a]||a).localeCompare(GNAME[b]||b,'ko',{numeric:true});}).forEach(function(x){var og=document.createElement('optgroup'); og.label=GNAME[x]||x; selD.appendChild(og); put(SUBS[x].list,og);});}
+  function setUnit(m){if(m===UMODE) return; UMODE=m; try{localStorage.setItem('cm4-unit',m);}catch(e){} buildSel(); if(cur.D){fillDongs(unitKey(cur.D)); selD.value=cur.D.id;} pxArea=0; syncUI();}
+  buildSel();
+  (function(){var u=document.getElementById('vp-u'); if(u) u.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) setUnit(b.dataset.u);});})();
   function setOpen(on){vp.classList.toggle('closed',!on); tog.setAttribute('aria-expanded',String(on)); tog.textContent=on?'접기':'펼치기';}
   function syncUI(){
     var D=cur.D, F=cur.face; if(!D||!F) return;
@@ -1520,7 +1557,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     dirBox.textContent='';
     facesOf(D).forEach(function(f){var b=document.createElement('button'); b.type='button'; b.textContent=f.label; b.setAttribute('aria-pressed',String(f===F)); b.disabled=f.b.floors<cur.f;
       b.addEventListener('click',function(){cur.face=f; look.yaw=0; drawBand(); syncUI(); if(!viewing) frame();}); dirBox.appendChild(b);});
-    var e=eyeOf(), hgt=Math.round(e.y-H(e.x,e.z)), nm=(GNAME[D.g]||D.g)+' '+D.num+'동';
+    var e=eyeOf(), hgt=Math.round(e.y-H(e.x,e.z)), nm=dongName(D);
     sum.textContent=nm+' '+cur.f+'층 · '+F.dir;
     info.textContent=nm+' '+cur.f+'층, '+F.dir+' 창가 · 눈높이는 지면에서 약 '+hgt+' m';
     goBtn.textContent=viewing?'밖에서 보기':'이 층에서 보기';
@@ -1530,7 +1567,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   function select(D,f,face,quiet){
     if(!D||!facesOf(D).length) return;
     var changed=cur.D!==D; cur.D=D; cur.f=clamp(Math.round(f||cur.f||1),1,D.floors); cur.face=pickFace(D,cur.f,face||(!changed&&cur.face)); if(changed) look.yaw=0;
-    if(selG.value!==D.g||changed){selG.value=D.g; fillDongs(D.g);} selD.value=D.id;
+    var uk=unitKey(D); if(selG.value!==uk||changed){selG.value=uk; fillDongs(uk);} selD.value=D.id;
     drawBand(); syncUI(); if(!viewing&&!quiet) frame();
   }
   // from outside: glide to a spot in front of the chosen face, looking back at the chosen floor
@@ -1543,7 +1580,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     fly={t0:performance.now(),dur:1000,from:controls.target.clone(),to:new THREE.Vector3(e.x+Math.sin(F.yaw)*60,e.y,e.z+Math.cos(F.yaw)*60),cf:camera.position.clone(),ct:e,then:done};}
   function exitView(){if(!viewing) return; viewing=false; controls.enabled=true; document.body.classList.remove('viewing'); resize();
     var F=cur.face,e=eyeOf(); controls.target.copy(e); camera.position.set(e.x+Math.sin(F.yaw)*230,e.y+140,e.z+Math.cos(F.yaw)*230); controls.update(); drawBand(); syncUI();}
-  selG.addEventListener('change',function(){select(GRPS[selG.value][0],cur.f);});
+  selG.addEventListener('change',function(){select(unitList(selG.value)[0],cur.f);});
   selD.addEventListener('change',function(){select(DONGS[selD.value],cur.f);});
   function setFloor(f){if(!cur.D) return; cur.f=clamp(f,1,cur.D.floors); cur.face=pickFace(cur.D,cur.f,cur.face); drawBand(); syncUI();}
   rng.addEventListener('input',function(){setFloor(+rng.value);});
@@ -1575,16 +1612,19 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // and marks the ones within two floors of the chosen floor. Reports are due 30 days after a contract, so the latest month is thin.
   var API='https://citymap4-api.a01092721729.workers.dev', LAWD='41135', NMON=12;
   // complex -> name patterns as they appear in the 실거래가 data (any one list matches when all its words are in the name)
-  var MATCH={'':[['파크타운']],'양지1':[['양지','1단지']],'양지2':[['양지','2단지']],'양지3':[['양지','3단지']],'양지5':[['양지','5단지']],'양지6':[['양지','6단지']],
+  var MATCH={'':[['파크타운']],'양지1':[['양지','1단지'],['양지','금호1']],'양지2':[['양지','2단지']],'양지3':[['양지','3단지']],'양지5':[['양지','5단지']],'양지6':[['양지','6단지']],
     '푸른벽산':[['푸른','벽산']],'푸른쌍용':[['푸른','쌍용']],'푸른신성':[['푸른','신성']],
     '한솔1':[['한솔','1단지']],'한솔2':[['한솔','2단지']],'한솔3':[['한솔','3단지']],'한솔4':[['한솔','4단지']],'한솔5':[['한솔','5단지']],'한솔6':[['한솔','6단지']],'한솔7':[['한솔','7단지']],
     '상록우성':[['상록','우성']],'시범한양':[['시범','한양']],'시범삼성한신':[['시범','삼성']],'시범우성':[['시범','우성']],'시범현대':[['시범','현대']],
-    '티에르원':[['티에르원'],['느티','3단지']],'하이스트':[['하이스트'],['느티','4단지']],'로얄팰리스':[['로얄']],'경남선경':[['느티','경남'],['느티','선경']]};
+    '티에르원':[['티에르원'],['느티','3단지']],'하이스트':[['하이스트'],['느티','4단지']],'로얄팰리스':[['로얄']],'느티경남':[['느티','경남']],'느티선경':[['느티','선경']],
+    'pt:롯데':[['파크타운','롯데']],'pt:대림':[['파크타운','대림']],'pt:서안':[['파크타운','서안']],'pt:삼익':[['파크타운','삼익']],'시범삼성':[['시범','삼성']],'시범한신':[['시범','한신']]};
   var pxBox=el('vp-px'), pxMode='trade', pxArea=0, pxMonth={}, pxData={}, pxReady=false;
   function pxMonths(){var d=new Date(),out=[];for(var i=0;i<NMON;i++){var y=d.getFullYear(),m=d.getMonth()+1-i;while(m<1){m+=12;y--;}out.push(''+y+(m<10?'0':'')+m);}return out;}
   function pxGet(kind,ym){var k=kind+ym; if(!pxMonth[k]) pxMonth[k]=fetch(API+'/'+kind+'?lawd='+LAWD+'&ym='+ym).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status); return r.json();}).catch(function(e){delete pxMonth[k]; throw e;}); return pxMonth[k];}
   // VWorld complexes match by road address (도로명 + 건물번호); their names are learned from the same data
   function pxHit(g,t){var name=t.apt;
+    if(VILS[g]) return VILS[g].subs.some(function(k){return pxHit(k,t);});
+    if(g==='pt:주상복합') return t.umd==='수내동'&&/^(53|56)$/.test(String(t.jibun));
     if(/^v\d+$/.test(g)){var G=VWG[+g.slice(1)]; if(t.road&&t.rbon) return t.road===G[2]&&parseInt(t.rbon,10)===parseInt(G[3],10); return !!VWNAME[g]&&t.apt===VWNAME[g]&&(!t.umd||t.umd===G[0]);}
     var alts=MATCH[g]; if(!alts) return false; name=String(name||'').replace(/\s/g,''); return alts.some(function(a){return a.every(function(w){return name.indexOf(w)>=0;});});}
   function man(v){if(v==null) return '-'; var e=Math.floor(v/10000), r=Math.round(v%10000); return e?(e+'억'+(r?' '+r.toLocaleString('ko-KR'):'')):r.toLocaleString('ko-KR')+'만';}
@@ -1593,19 +1633,22 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     pxData[key]={state:'load'};
     Promise.all(pxMonths().map(function(ym){return pxGet(mode,ym).then(function(j){return j.items||[];},function(){return null;});})).then(function(all){
       var ok=all.filter(function(a){return a;}); if(!ok.length){pxData[key]={state:'err'}; pxDraw(); return;}
-      if(mode==='trade') vwLearn(ok);
+      vwLearn(ok,mode!=='trade');
       var rows=[]; ok.forEach(function(a){a.forEach(function(t){if(pxHit(g,t)) rows.push(t);});});
       rows.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
       pxData[key]={state:'ok',rows:rows,missing:all.length-ok.length}; pxDraw();});
   }
-  function vwLearn(all){var cnt={};
+  function vwLearn(all,fill){var cnt={}, chg=false;
     all.forEach(function(a){a.forEach(function(t){if(!t.road||!t.rbon) return; var k=t.road+'|'+parseInt(t.rbon,10),c=cnt[k]=cnt[k]||{}; c[t.apt]=(c[t.apt]||0)+1;});});
     VWG.forEach(function(G,i){if(G[0]==='=') return; var c=cnt[G[2]+'|'+parseInt(G[3],10)]; if(!c) return; var best=Object.keys(c).sort(function(a,b){return c[b]-c[a];})[0];
-      if(!best||VWNAME['v'+i]===best) return; VWNAME['v'+i]=best; GNAME['v'+i]=best;
-      var o=selG.querySelector('option[value="v'+i+'"]'); if(o) o.textContent=best; var li=LABELS.indexOf(VWLAB[i]); if(li>=0) labelEls[li].textContent=best;});}
+      if(!best||VWNAME['v'+i]===best||(fill&&VWNAME['v'+i])) return; VWNAME['v'+i]=best; GNAME['v'+i]=best; chg=true;
+      var li=LABELS.indexOf(VWLAB[i]); if(li>=0) labelEls[li].textContent=best;});
+    if(chg){buildSel(); if(cur.D){fillDongs(unitKey(cur.D)); selD.value=cur.D.id;}}}
+  // 통합 단지 거래 목록에서 어느 세부 단지의 거래인지: '양지마을(5단지)(한양515-529)' → '5단지 한양515-529'
+  function rowSub(apt,v){apt=String(apt||''); var p=(apt.match(/\(([^)]*)\)/g)||[]).map(function(x){return x.slice(1,-1);}).join(' '); if(p) return p; var q=apt.replace(v,'').trim(); return q||apt;}
   function pxDraw(){
     if(!pxReady||!cur.D) return;
-    var g=cur.D.g, key=g+'|'+pxMode, st=pxData[key];
+    var g=unitKey(cur.D), key=g+'|'+pxMode, st=pxData[key], many=!!VILS[g]&&VILS[g].subs.length>1;
     if(!st){pxLoad(g,pxMode); st=pxData[key];}
     var h='<div class="px-head"><span class="px-t">실거래가 · 최근 '+NMON+'개월</span><div class="px-seg" role="group" aria-label="거래 종류">'+
       '<button type="button" data-m="trade" aria-pressed="'+(pxMode==='trade')+'">매매</button><button type="button" data-m="rent" aria-pressed="'+(pxMode==='rent')+'">전월세</button></div></div>';
@@ -1615,7 +1658,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
       var rows=st.rows, areas={};
       rows.forEach(function(t){var a=Math.round(t.area||0); areas[a]=(areas[a]||0)+1;});
       var al=Object.keys(areas).map(Number).sort(function(a,b){return a-b;}); if(al.indexOf(pxArea)<0) pxArea=0;
-      if(!rows.length) h+='<p class="px-msg">'+esc(GNAME[g]||g)+'의 최근 '+NMON+'개월 '+(pxMode==='trade'?'매매':'전월세')+' 신고 거래를 찾지 못했습니다. 실거래가 자료의 단지 이름이 달라 빠졌을 수도 있습니다.</p>';
+      if(!rows.length) h+='<p class="px-msg">'+esc(unitName(g))+'의 최근 '+NMON+'개월 '+(pxMode==='trade'?'매매':'전월세')+' 신고 거래를 찾지 못했습니다. 실거래가 자료의 단지 이름이 달라 빠졌을 수도 있습니다.</p>';
       else{
         if(al.length>1){h+='<div class="px-chips" role="group" aria-label="전용면적"><button type="button" data-a="0" aria-pressed="'+(!pxArea)+'">전체</button>';
           al.forEach(function(a){h+='<button type="button" data-a="'+a+'" aria-pressed="'+(pxArea===a)+'">'+a+'㎡</button>';}); h+='</div>';}
@@ -1625,7 +1668,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
         if(pxMode==='trade'&&live.length){var ps=live.map(function(t){return t.price;}).filter(function(v){return v!=null;}).sort(function(a,b){return a-b;});
           h+='<p class="px-sum">최저 '+man(ps[0])+' · 최고 '+man(ps[ps.length-1])+'</p>';}
         h+='<ol class="px-list">';
-        sel.slice(0,40).forEach(function(t){var d=String(t.date||'').split('-'), nm=g===''?(String(t.apt).match(/\(([^)]*)\)/)||[,''])[1]:'';
+        sel.slice(0,40).forEach(function(t){var d=String(t.date||'').split('-'), nm=many?rowSub(t.apt,VILS[g].name):'';
           var val=pxMode==='trade'?man(t.price):('보증금 '+man(t.deposit)+(t.monthly?' · 월 '+t.monthly.toLocaleString('ko-KR')+'만':''));
           var cls=(t.cancelled?' x':'')+(Math.abs((t.floor||0)-cur.f)<=2&&!t.cancelled?' near':'');
           h+='<li class="px-r'+cls+'"><span class="px-d">'+esc((d[0]||'').slice(2)+'.'+(d[1]||'')+'.'+(d[2]||''))+'</span><span class="px-i">'+(nm?esc(nm)+' · ':'')+(t.aptDong?esc(t.aptDong)+'동 · ':'')+Math.round(t.area||0)+'㎡ · '+(t.floor==null?'-':t.floor)+'층</span><span class="px-v">'+esc(val)+(t.cancelled?' <em>해제</em>':'')+'</span></li>';});
@@ -1639,6 +1682,8 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   pxBox.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return;
     if(b.dataset.m){pxMode=b.dataset.m; pxArea=0; pxDraw();} else if(b.dataset.a!=null){pxArea=+b.dataset.a; pxDraw();}});
   pxReady=true; pxDraw();
+  // 매매가 없는 임대 단지도 도로명 대신 이름으로 보이게 전월세 자료에서 한 번 더 배운다
+  setTimeout(function(){Promise.all(pxMonths().map(function(ym){return pxGet('rent',ym).then(function(j){return j.items||[];},function(){return [];});})).then(function(all){vwLearn(all,true);});},4000);
 
   // ---------- 지적도 and land cover: VWorld 연속지적도, asked for by the visitor's own browser ----------
   // VWorld does not answer servers abroad, so the page calls VWorld directly with the site's VWorld key
@@ -1779,7 +1824,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   }
   // the chosen complex gets the same chart, under its summary line
   var _pxDraw=pxDraw;
-  pxDraw=function(){_pxDraw(); if(!cur.D) return; var st=pxData[cur.D.g+'|'+pxMode]; if(!st||st.state!=='ok'||!st.rows.length) return;
+  pxDraw=function(){_pxDraw(); if(!cur.D) return; var st=pxData[unitKey(cur.D)+'|'+pxMode]; if(!st||st.state!=='ok'||!st.rows.length) return;
     var rows=st.rows.filter(function(t){return !t.cancelled&&(!pxArea||Math.round(t.area||0)===pxArea);});
     var html=pxMode==='trade'?trendSVG(rows,function(t){return t.price;},''):trendSVG(rows.filter(function(t){return !t.monthly;}),function(t){return t.deposit;},' (전세 보증금)');
     var list=pxBox.querySelector('.px-list'); var div=document.createElement('div'); div.className='tr-box'; div.innerHTML='<p class="tr-t">월별 '+(pxMode==='trade'?'매매가':'전세 보증금')+' 중간값'+(pxArea?' · '+pxArea+'㎡':'')+'</p>'+html;
@@ -1890,7 +1935,9 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     var C=new THREE.Color(col).convertSRGBToLinear(), m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:C,vertexColors:true,toneMapped:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     m.renderOrder=3; m.castShadow=false; m.receiveShadow=true; return m;}
   // 그 유형 건물 전체(바닥~옥상)를 진한 색으로 감싼다: 멀리서도 한눈에 보이게
-  function tShell(p,top){var g2=grow(p,1.03), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
+  function puff(p,d){var n=p.length, ar=area(p)>0?1:-1, c=centre(p), t=p.map(function(q,i){var a=p[(i+n-1)%n],b=p[(i+1)%n],x1=q[0]-a[0],z1=q[1]-a[1],x2=b[0]-q[0],z2=b[1]-q[1],l1=Math.hypot(x1,z1)||1,l2=Math.hypot(x2,z2)||1,
+      nx=z1/l1+z2/l2,nz=-x1/l1-x2/l2,L=Math.hypot(nx,nz); if(L<.35) return q; var k=Math.min(2.2,2/L)*d/L; return [q[0]+nx*k,q[1]+nz*k];}); if(Math.abs(area(t))<Math.abs(area(p))) t=p.map(function(q,i){return [2*q[0]-t[i][0],2*q[1]-t[i][1]];}); return t;}
+  function tShell(p,top){var g2=puff(p,.7), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
     var w=walls(g2,lo,top+.8,null), c=cap(g2,top+.8,null); if(Math.abs(c.position.y)>.01) c.geometry.translate(0,c.position.y,0); return [w.geometry,c.geometry];}
   // 용도가 겹치는 건물은 유형을 여러 개 갖는다. 맨 앞이 대표 유형(색이 겹칠 때 쓰는 색)
   // OFFJ: 2026년 1~12월 신고분에 오피스텔 거래가 있던 지번 + 분당인텔리지1. 열 때 받은 최신 거래도 함께 본다
