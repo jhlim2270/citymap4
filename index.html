@@ -1238,7 +1238,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // integrated villages (양지마을, 푸른마을, 까치마을 …): one name per village, like 파크타운; the per-complex names
   // (1단지 금호, 벽산 …) move to 단지 안 구역. Parts more than 700 m apart get their own village name.
   (function(){var VG={}, add=[];
-    LABELS.forEach(function(l){if(l[5]!=='apt') return; var m=/^([가-힣]+?(?:마을|촌))/.exec(l[0])||/^(시범단지)/.exec(l[0]); if(!m) return; (VG[m[1]]=VG[m[1]]||[]).push(l);});
+    LABELS.forEach(function(l){if(l[5]!=='apt') return; var m=/^([가-힣]+?(?:마을|촌))(?!로)/.exec(l[0])||/^(시범단지)/.exec(l[0]); if(!m) return; (VG[m[1]]=VG[m[1]]||[]).push(l);});
     Object.keys(VG).forEach(function(v){var ls=VG[v], cl=[];
       ls.forEach(function(l){var c=null; cl.forEach(function(k){if(!c&&Math.hypot(k.x-l[1],k.z-l[3])<700) c=k;}); if(!c){c={x:l[1],z:l[3],m:[]}; cl.push(c);} c.m.push(l); c.x=c.m.reduce(function(s,q){return s+q[1];},0)/c.m.length; c.z=c.m.reduce(function(s,q){return s+q[3];},0)/c.m.length;});
       if(ls.length<2&&ls[0][0]===v) return;
@@ -1479,7 +1479,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     if(D.g==='경남선경') return n<=108?'느티경남':'느티선경';
     var v=/^v(\d+)$/.exec(D.g); if(v){var G=VWG[+v[1]]; for(var i=0;i<VWG.length;i++) if(VWG[i][0]===G[0]&&VWG[i][2]===G[2]&&VWG[i][3]===G[3]) return 'v'+i;}   // 도로명 주소가 같으면 한 단지
     return D.g;}
-  function subPlace(k){var i=/^v(\d+)$/.exec(k); if(i){var G=VWG[+i[1]], m=/^(.+?(?:마을|촌))/.exec(G[1]);
+  function subPlace(k){var i=/^v(\d+)$/.exec(k); if(i){var G=VWG[+i[1]], m=/^(.+?(?:마을|촌))(?!로)/.exec(G[1]);
       return [G[0],G[1]==='판교원로 255'?'판교원마을':m?m[1]:/^아이파크분당/.test(G[1])?'아이파크분당':/건영아파트$/.test(G[1])?'장안타운(건영)':G[1]];}
     if(/^pt:/.test(k)) return ['수내동','파크타운']; if(/^양지/.test(k)) return ['수내동','양지마을']; if(/^푸른/.test(k)) return ['수내동','푸른마을'];
     if(/^한솔/.test(k)) return ['정자동','한솔마을']; if(/^상록/.test(k)) return ['정자동','상록마을']; if(/^시범/.test(k)) return ['서현동','시범단지'];
