@@ -1480,7 +1480,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     var v=/^v(\d+)$/.exec(D.g); if(v){var G=VWG[+v[1]]; for(var i=0;i<VWG.length;i++) if(VWG[i][0]===G[0]&&VWG[i][2]===G[2]&&VWG[i][3]===G[3]) return 'v'+i;}   // 도로명 주소가 같으면 한 단지
     return D.g;}
   function subPlace(k){var i=/^v(\d+)$/.exec(k); if(i){var G=VWG[+i[1]], m=/^(.+?(?:마을|촌))/.exec(G[1]);
-      return [G[0],G[1]==='판교원로 255'?'판교원마을':m?m[1]:/^아이파크분당/.test(G[1])?'아이파크분당':/건영아파트$/.test(G[1])?'건영아파트':G[1]];}
+      return [G[0],G[1]==='판교원로 255'?'판교원마을':m?m[1]:/^아이파크분당/.test(G[1])?'아이파크분당':/건영아파트$/.test(G[1])?'장안타운(건영)':G[1]];}
     if(/^pt:/.test(k)) return ['수내동','파크타운']; if(/^양지/.test(k)) return ['수내동','양지마을']; if(/^푸른/.test(k)) return ['수내동','푸른마을'];
     if(/^한솔/.test(k)) return ['정자동','한솔마을']; if(/^상록/.test(k)) return ['정자동','상록마을']; if(/^시범/.test(k)) return ['서현동','시범단지'];
     if(k==='로얄팰리스') return ['정자동','로얄팰리스']; return ['정자동','느티마을'];}
@@ -1541,7 +1541,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   function buildSel(){var U=UMODE==='sub'?SUBS:VILS, by={}, keep=selG.value; selG.textContent='';
     Object.keys(U).forEach(function(k){(by[U[k].dong]=by[U[k].dong]||[]).push(k);});
     Object.keys(by).sort(function(a,b){return a.localeCompare(b,'ko');}).forEach(function(gu){var og=document.createElement('optgroup'); og.label=gu; selG.appendChild(og);
-      by[gu].sort(function(a,b){return unitName(a).localeCompare(unitName(b),'ko',{numeric:true});}).forEach(function(k){var o=document.createElement('option'); o.value=k; o.textContent=unitName(k); og.appendChild(o);});});
+      by[gu].sort(function(a,b){return unitName(a).localeCompare(unitName(b),'ko',{numeric:true});}).forEach(function(k){var o=document.createElement('option'); o.value=k; var nm=unitName(k), vi=/^v(\d+)$/.exec(k); if(vi&&nm.indexOf(' · ')<0&&by[gu].some(function(q){return q!==k&&unitName(q)===nm;})) nm+=' · '+VWG[+vi[1]][2]+' '+VWG[+vi[1]][3]; o.textContent=nm; og.appendChild(o);});});
     var want=cur.D?unitKey(cur.D):keep; if(want) selG.value=want;
     var u=document.getElementById('vp-u'); if(u) u.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.u===UMODE));});}
   function fillDongs(k){selD.textContent=''; var V=VILS[k], many=V&&V.subs.length>1;
