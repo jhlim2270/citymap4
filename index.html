@@ -278,6 +278,7 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .vp select,.tr-f select,.tr-f input{border:1px solid var(--line)!important;border-radius:var(--rs)!important;background-color:var(--panel)!important;color:var(--ink)!important;font-weight:500!important;
   background-image:linear-gradient(45deg,transparent 50%,#5d6878 50%),linear-gradient(135deg,#5d6878 50%,transparent 50%)!important}
 .tr-f input{background-image:none!important}
+.tr-f select{-webkit-appearance:none;appearance:none;padding-right:26px!important;background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
 .vp select:focus,.tr-f select:focus,.tr-f input:focus{outline:none;border-color:var(--acc2)!important;box-shadow:0 0 0 3px rgba(37,99,201,.15)}
 .vp-floor button{border:1px solid var(--line)!important;border-radius:var(--rs)!important;background:var(--panel)!important}
 .vp-floor button:hover{background:var(--soft)!important}
@@ -1879,13 +1880,13 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     list.forEach(function(g){var n=g.index?g.toNonIndexed():g, a=n.attributes.position.array; for(var i=0;i<a.length;i++) pos.push(a[i]); g.dispose();});
     var geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.computeVertexNormals();
     // 조명 영향을 받지 않는 진한 색: 옥상은 원색, 벽은 방향에 따라 조금씩 어둡게 해 입체감만 남긴다
-    var nr=geo.attributes.normal.array, cl=new Float32Array(nr.length); for(var i=0;i<nr.length;i+=3){var ny=nr[i+1], k=ny>.6?1:(.68+.2*Math.abs(nr[i])+.08*nr[i+2]); cl[i]=cl[i+1]=cl[i+2]=k;}
+    var nr=geo.attributes.normal.array, cl=new Float32Array(nr.length); for(var i=0;i<nr.length;i+=3){var ny=nr[i+1], k=Math.abs(ny)>.6?1:(.68+.2*Math.abs(nr[i])+.08*nr[i+2]); cl[i]=cl[i+1]=cl[i+2]=k;}
     geo.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));
     var C=new THREE.Color(col).convertSRGBToLinear(), m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:C,vertexColors:true,toneMapped:false,fog:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
     m.renderOrder=3; m.castShadow=false; m.receiveShadow=true; return m;}
   // 그 유형 건물 전체(바닥~옥상)를 진한 색으로 감싼다: 멀리서도 한눈에 보이게
   function tShell(p,top){var g2=grow(p,1.03), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
-    var w=walls(g2,lo,top+.8,null), c=cap(g2,top+.8,null); return [w.geometry,c.geometry];}
+    var w=walls(g2,lo,top+.8,null), c=cap(g2,top+.8,null); if(Math.abs(c.position.y)>.01) c.geometry.translate(0,c.position.y,0); return [w.geometry,c.geometry];}
   function tClassify(sets){var cls={apt:[],mix:[],offi:[],villa:[],house:[],shop:[]};
     var seenP=[]; OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')){cls.apt.push({p:b.poly,top:b.top}); seenP.push(b.poly);}});
     if(typeof DONGS!=='undefined') Object.keys(DONGS).forEach(function(id){(DONGS[id].parts||[]).forEach(function(b){if(b.poly&&b.top!=null&&seenP.indexOf(b.poly)<0){cls.apt.push({p:b.poly,top:b.top}); seenP.push(b.poly);}});});
