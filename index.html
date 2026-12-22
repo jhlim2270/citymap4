@@ -399,7 +399,7 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
       <ul><li>패널 맨 아래 <b>분당구 유형별 실거래가</b>에서 아파트·오피스텔·빌라·단독·다가구·분양권의 최근 12개월 거래와 월별 3.3㎡당 중간값 추이를 볼 수 있어요. 동과 건물 이름으로 좁혀 보고, 거래가 많은 건물을 누르면 그 건물만 보여요.</li>
       <li><b>지도의 아무 건물이나 누르면</b> 그 건물의 건축물대장 정보(층수·용도·사용승인 연도·세대수)와 오피스텔·빌라·주상복합·분양권 실거래가, 월별 추이가 오른쪽에 나와요(법정동·지번으로 연결). 아파트 단지 건물은 왼쪽 층별 조망 패널이 열려요.</li>
       <li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>건물 유형 색</b>을 켜면 아파트·주상복합·오피스텔·빌라·단독·상가 건물의 지붕과 윗부분에 색이 칠해져 한눈에 구분돼요(건축물대장의 주용도 기준, 대장에 없는 건물은 국토부 거래 자료와 이름으로 분류). <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
-      <li><b>선택한 유형만 남기기</b>를 켜면 색을 켠 유형의 건물만 남고 나머지 건물은 사라져요. 왼쪽 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요.</li>
+      <li><b>선택한 유형만 남기기</b>를 켜면 고른 유형의 건물만 색 없이 원래 모습으로 남고 나머지 건물은 사라져요. 왼쪽 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요.</li>
       <li><b>지적도</b> 필지 경계선 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
       <li>패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM, 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
@@ -707,7 +707,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     '상록우성':'sangrok','시범한양':'sibeom','시범삼성한신':'pt','시범우성':'sangrok','시범현대':'sibeom','티에르원':'sharp','하이스트':'sharp','로얄팰리스':'royal','경남선경':'villa'};
   function tower(b,i){
     var p=b.poly, base=GROUND+PIL, top=base+b.floors*FLOOR_H, c=centre(p), a0=0, long=0, part=b.name.indexOf('~')>=0, seq=parseInt(b.name,10)||i, disp=b.name.split('~')[0].split('@')[0];
-    var hs=p.map(function(q){return H(q[0],q[1]);}), hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, hmin=Math.min.apply(null,hs), G=new THREE.Group(); G.position.y=hb; complex.add(G);
+    var hs=p.map(function(q){return H(q[0],q[1]);}), hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, hmin=Math.min.apply(null,hs), G=new THREE.Group(); G.position.y=hb; complex.add(G); G.userData.op=b.poly;
     b.top=top+hb; b.c=c;
     p.forEach(function(q,k){var n=p[(k+1)%p.length],dx=n[0]-q[0],dz=n[1]-q[1],l=dx*dx+dz*dz;if(l>long){long=l;a0=Math.atan2(dz,dx);}});
     var stepped=OWN.some(function(o){return o!==b&&!/~p$/.test(o.name)&&o.name.split('~')[0]===b.name.split('~')[0];});
@@ -872,7 +872,9 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   function vwAdd(mat,geo,dy){var g=geo.index?geo.toNonIndexed():geo; g.translate(0,dy,0); var e=VWM[mat.uuid]||(VWM[mat.uuid]={mat:mat,pos:[],nor:[],uv:[]}),
       P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv?g.attributes.uv.array:new Float32Array(P.length/3*2);
     for(var i=0;i<P.length;i++){e.pos.push(P[i]);e.nor.push(N[i]);} for(i=0;i<U.length;i++) e.uv.push(U[i]);}
-  VW.forEach(function(b){var S=vwScheme(b.vg), p=b.poly, hs=p.map(function(q){return H(q[0],q[1]);}), hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, hmin=Math.min.apply(null,hs),
+  var VWR={};
+  VW.forEach(function(b){var S0={}; Object.keys(VWM).forEach(function(q){S0[q]=VWM[q].pos.length;}); vwDraw(b); Object.keys(VWM).forEach(function(q){var a=S0[q]||0,e=VWM[q].pos.length; if(e>a) (VWR[q]=VWR[q]||[]).push([a/3,e/3,b.poly]);});});
+  function vwDraw(b){var S=vwScheme(b.vg), p=b.poly, hs=p.map(function(q){return H(q[0],q[1]);}), hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, hmin=Math.min.apply(null,hs),
       base=GROUND+PIL, top=base+b.floors*FLOOR_H;
     b.top=top+hb; b.c=centre(p);
     vwAdd(stone,walls(p,GROUND-(hb-hmin)-1.5,base,stone).geometry,hb);
@@ -880,9 +882,9 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     if(S.endWall===undefined){var ge=wallsEnd(p,base,top,b.floors); if(ge.attributes.position.count) vwAdd(S.plain,ge,hb);} else {var we=walls(p,base,top,S.plain,0,function(len){return len<14;}); if(we.geometry.index.count) vwAdd(S.plain,we.geometry,hb);}
     if(S.crownMat) vwAdd(S.crownMat,walls(grow(p,1.004),top-2*FLOOR_H,top-.3,S.crownMat).geometry,hb);
     vwAdd(S.roofMat,walls(grow(p,1.02),top-.3,top+1.2,S.roofMat).geometry,hb);
-    var cp=cap(p,0,roofMat); vwAdd(roofMat,cp.geometry,top+hb);});
+    var cp=cap(p,0,roofMat); vwAdd(roofMat,cp.geometry,top+hb);}
   Object.keys(VWM).forEach(function(k){var e=VWM[k],g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(e.pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(e.nor,3));
-    g.setAttribute('uv',new THREE.Float32BufferAttribute(e.uv,2)); var m=new THREE.Mesh(g,e.mat); m.castShadow=true; m.receiveShadow=true; complex.add(m);});
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(e.uv,2)); var m=new THREE.Mesh(g,e.mat); m.castShadow=true; m.receiveShadow=true; m.userData.or=VWR[k]||[]; complex.add(m);});
   // grounds and a name tag for each new complex, as for the other added complexes
   VWG.forEach(function(G,gi){if(G[0]==='=') return; var bs=VW.filter(function(b){return b.vg===gi;}); if(!bs.length) return;
     var pts=[]; bs.forEach(function(b){b.poly.forEach(function(q){pts.push(q);});}); var h=hull(pts), c=centre(h), top=0;
@@ -1089,7 +1091,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // ---------- the rest of the city: every building, park, school ground and playground from OpenStreetMap ----------
   // Outlines (simple ones stored as oriented rectangles) and floor counts from OpenStreetMap; where a building has no floor
   // count: flats 15, houses 2, shops 5, schools 4. All of one kind are merged into a few meshes so thousands stay light.
-  var cityGroup=new THREE.Group(); world.add(cityGroup); var ONLYPL=[], ONLYNB=[];
+  var cityGroup=new THREE.Group(); world.add(cityGroup); var ONLYPL=[], ONLYNB=[], ONLYLM=[], ONLYBR={};
   function tileTex(w,h,draw,lit){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');draw(g,lit);var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(!lit)t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}
   var NB=8,NF=12;
   function gridTex(w,h,draw,lit){var c=document.createElement('canvas');c.width=w*NB;c.height=h*NF;var g=c.getContext('2d');
@@ -1137,7 +1139,9 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   var TINT={a:[[.95,.95,.93],[.92,.93,.94],[.96,.94,.9],[.9,.9,.89]],h:[[.95,.92,.86],[.93,.93,.92],[.82,.66,.58],[.9,.86,.78],[.86,.88,.9]],y:[[.92,.91,.88],[.88,.88,.87],[.84,.75,.66]],p:[[.92,.92,.9]],s:[[1,1,1]],c:[[.95,.95,.94],[.9,.91,.92],[.96,.93,.88]]};
   var ROOF={a:[.72,.73,.72],h:[[.35,.36,.38],[.55,.27,.2],[.3,.45,.5],[.62,.6,.56]],y:[[.5,.5,.5],[.6,.58,.55]],p:[.6,.6,.6],s:[.42,.4,.38],c:[.55,.56,.57]};
   function pick(a){return a[(cr()*a.length)|0];}
-  function addBuilding(k,p,lv,pal,own){if(window.__glbSkip(p))return;if(!own&&(vwCovers(p)||stCovers(p))) return;var hs=p.map(function(q){return H(q[0],q[1]);}),lo=Math.min.apply(null,hs),hi=Math.max.apply(null,hs),y0=lo-1.5,base=hi;
+  function addBuilding(k,p,lv,pal,own){var S={}; Object.keys(B).forEach(function(q){S[q]=B[q].pos.length;}); S.roofs=roofs.pos.length; addBuilding0(k,p,lv,pal,own);
+    Object.keys(S).forEach(function(q){var e=(q==='roofs'?roofs:B[q]).pos.length; if(e>S[q]) (ONLYBR[q]=ONLYBR[q]||[]).push([S[q]/3,e/3,p]);});}
+  function addBuilding0(k,p,lv,pal,own){if(window.__glbSkip(p))return;if(!own&&(vwCovers(p)||stCovers(p))) return;var hs=p.map(function(q){return H(q[0],q[1]);}),lo=Math.min.apply(null,hs),hi=Math.max.apply(null,hs),y0=lo-1.5,base=hi;
     if((k==='c'||k==='p'||k==='y')&&lv>=10){C.setRGB(.34+cr()*.12,.45+cr()*.1,.54+cr()*.1); var tg=base+lv*3.8; B.g.prism(p,y0,tg,C,-(base-y0)/3.8); C.setRGB(.42,.45,.48); roof(p,tg+.05,C); return;}
     if(k==='a'&&lv>=27){C.setRGB(.92,.92,.9); var tt=base+lv*FLOOR_H; B.t.prism(p,y0,tt,C,-(base-y0)/FLOOR_H); C.setRGB(.38,.41,.45); roof(p,tt+.05,C);
       var c0=centre(p),cp=p.map(function(q){return [c0[0]+(q[0]-c0[0])*.4,c0[1]+(q[1]-c0[1])*.4];}); B.t.prism(cp,tt,tt+7,C); roof(cp,tt+7.05,C); return;}
@@ -1187,9 +1191,10 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     var roofM=std(0x8f8a82,.9);
     if(window.__glbDept())D=[];D.forEach(function(str){var p=P2(str),hs=p.map(function(q){return H(q[0],q[1]);}),hb=hs.reduce(function(s,v){return s+v;},0)/hs.length, top1=hb+36, top2=hb+57, inner=grow(p,.86); ONLYPL.push({p:p,top:top1},{p:inner,top:top2});
       [walls(p,hb-3,top1,stoneM),cap(p,top1,roofM),walls(inner,top1,top2,glassM),cap(inner,top2,roofM)].forEach(function(m){cityGroup.add(m);});});})();
-  Object.keys(B).forEach(function(k){B[k].mesh();});
+  ONLYLM=cityGroup.children.slice();
+  Object.keys(B).forEach(function(k){var m=B[k].mesh(); if(m) m.userData.or=ONLYBR[k]||[];});
   (function(){var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(roofs.pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(roofs.col,3));g.computeVertexNormals();
-    var m=new THREE.Mesh(g,roofMatC);m.receiveShadow=true;m.castShadow=true;cityGroup.add(m);})();
+    var m=new THREE.Mesh(g,roofMatC);m.receiveShadow=true;m.castShadow=true;m.userData.or=ONLYBR.roofs||[];cityGroup.add(m);})();
   // grounds: parks (grass with trees), school grounds, sports pitches, playgrounds
   var turfMat=std(0x4f8a48,1), playMat=std(0xcbb58c,1);
   var GMAT={park:parkMat,school:schoolMat,pitch:turfMat,play:playMat}, GDY={park:.3,school:.28,pitch:.42,play:.45};
@@ -1996,11 +2001,27 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
       near(); setInterval(near,1500);}
     if(THREE.GLTFLoader)go(); else {var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; s.onload=go; document.head.appendChild(s);}
   })();
-  // ---------- 선택한 유형만 남기기: 색을 켠 유형의 건물만 두고 나머지 건물을 숨긴다 (도로·공원·나무·하천·역은 그대로) ----------
-  var ONLY=false, ONLYA=false, ONLYSET=null, ONLYH=null, ONLYLEFT=null, ONLYDIRTY=true, ONLYKEY='', ONLYSH=null;
+  // ---------- 선택한 유형만 남기기: 고른 유형의 건물만 색 없이 원래 외벽으로 두고 나머지 건물을 숨긴다 (도로·공원·나무·하천·역은 그대로) ----------
+  var ONLY=false, ONLYA=false, ONLYSET=null, ONLYH=null, ONLYLEFT=null, ONLYDIRTY=true, ONLYKEY='';
   function onlyHid(p){return ONLYA&&!!ONLYSET&&!ONLYSET.has(p);}
   function onlyTypes(){return Object.keys(TCOL).filter(function(t){return TON[t];});}
   function onlyNodes(){var a=ONLYNC.concat(ONLYNB); world.children.forEach(function(o){if(o.userData.bldg) a.push(o);}); scene.children.forEach(function(o){if(o.userData.glb) a.push(o);}); return a;}
+  // 남길 건물의 윤곽 모음. 아파트 단지 모형이 대신 그리고 있는 주상복합·오피스텔·빌라는 그 모형을 남긴다
+  function onlySet(){var S=new Set(), byN={}, mine=[]; onlyTypes().forEach(function(t){TCLS[t].forEach(function(b){S.add(b.p); if((t==='mix'||t==='offi'||t==='villa')&&vwCovers(b.p)) mine.push(centre(b.p));});});
+    if(mine.length) OWN.forEach(function(o){if(!S.has(o.poly)){var g=grow(o.poly,1.15); if(mine.some(function(c){return inside(g,c[0],c[1]);})) S.add(o.poly);}});
+    function nm(o){return o.name.split('~')[0]+(o.vw?'#'+o.vg:'');}
+    OWN.forEach(function(o){if(S.has(o.poly)) byN[nm(o)]=1;}); OWN.forEach(function(o){if(o.name.indexOf('~')>=0&&byN[nm(o)]) S.add(o.poly);});
+    return S;}
+  // 합쳐진 덩어리에서 고른 건물 구간만 그린다. S가 없으면 원래대로 전부 그린다
+  function onlyCut(m,S){var g=m.geometry; if(!S){g.setIndex(null); g.setDrawRange(0,Infinity); m.visible=true; return;}
+    var ix=m.userData.oi||(m.userData.oi=new THREE.BufferAttribute(new Uint32Array(g.attributes.position.count),1)), a=ix.array, n=0;
+    m.userData.or.forEach(function(r){if(S.has(r[2])) for(var i=r[0];i<r[1];i++) a[n++]=i;});
+    ix.needsUpdate=true; g.setIndex(ix); g.setDrawRange(0,n); m.visible=n>0;}
+  function onlyShow(o,S){if(!S){if(o.userData.or) onlyCut(o,null); else o.visible=true; return;}
+    if(o.userData.or) onlyCut(o,S); else if(o.userData.op) o.visible=S.has(o.userData.op);
+    else if(ONLYLM.indexOf(o)>=0) o.visible=!!TON.shop;                                             // 알파돔·크래프톤·카카오·현대백화점
+    else if(o.userData.glb){var G=(window.GLBX||[]).filter(function(m){return m.id===o.userData.glb;})[0]; o.visible=!!G&&(((G.lmk||G.dept)&&!!TON.shop)||onlyTypes().some(function(t){return TCLS[t].some(function(b){var c=centre(b.p); return G.mfoot.some(function(r){return inside(r,c[0],c[1]);});});}));}
+    else o.visible=!o.userData.bldg&&!!TON.apt;}                                                    // 단지 모형의 모서리 띠 같은 장식
   // 숨긴 건물의 이름표도 함께 숨긴다. 역과 하천·공원·산 이름은 남긴다
   function onlyLabels(){var C={near:{},res:{}}, S=50;
     function put(m,x,z){var k=Math.floor(x/S)+','+Math.floor(z/S); (m[k]=m[k]||[]).push([x,z]);}
@@ -2011,15 +2032,13 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
       return !(has(C.res,x,z,170)||has(C.near,x,z,30));});}
   function onlyUI(){var b=document.getElementById('lp-only'), m=document.getElementById('lp-only-m'), n=onlyTypes().length;
     if(b) b.setAttribute('aria-pressed',String(ONLY));
-    if(m){m.hidden=!ONLY; m.textContent=!ONLY?'':!n?'위에서 남길 유형을 하나 이상 골라 주세요.':!TCLS?'건물 유형을 나누는 중…':'고르지 않은 유형, 학교, 유형을 모르는 건물은 숨겼어요.';}
+    if(m){m.hidden=!ONLY; m.textContent=!ONLY?'':!n?'위에서 남길 유형을 하나 이상 골라 주세요.':!TCLS?'건물 유형을 나누는 중…':'고른 유형만 원래 모습으로 보여요. 색은 이 기능을 끄면 다시 칠해져요.';}
     document.querySelectorAll('#lp [data-t]').forEach(function(e){e.setAttribute('aria-pressed',String(!!TON[e.dataset.t]));});
     var l=document.getElementById('tr-only'); if(l){l.setAttribute('aria-pressed',String(!!ONLYLEFT)); l.textContent=ONLYLEFT?'모든 건물 다시 보기':'지도에 이 유형만 남기기';}}
   function onlyApply(){var on=ONLY&&!!TCLS&&onlyTypes().length>0&&!viewing; ONLYA=on;
-    if(on){ONLYSET=new Set(); onlyTypes().forEach(function(t){TCLS[t].forEach(function(b){ONLYSET.add(b.p);});}); ONLYH=onlyLabels();} else {ONLYSET=null; ONLYH=null;}
-    onlyNodes().forEach(function(o){o.visible=!on;});
-    Object.keys(TMESH).forEach(function(t){TMESH[t].castShadow=on;});
-    if(ONLYSH) ONLYSH.visible=false;
-    if(on&&TON.shop&&ONLYPL.length){if(!ONLYSH){var gs=[]; ONLYPL.forEach(function(b){gs.push.apply(gs,tShell(b.p,b.top));}); ONLYSH=tMerge(gs,TCOL.shop); ONLYSH.castShadow=true; scene.add(ONLYSH);} ONLYSH.visible=true;}
+    ONLYSET=on?onlySet():null; ONLYH=on?onlyLabels():null;
+    onlyNodes().forEach(function(o){onlyShow(o,ONLYSET);});
+    var plain=ONLY&&!!TCLS; Object.keys(TMESH).forEach(function(t){TMESH[t].visible=!plain;});      // 유형만 남길 때는 색을 칠하지 않는다
     if(on&&bsel&&onlyHid(bsel.p)){bp.hidden=true; document.body.classList.remove('bp-on'); bsel=null; bMark(null);}
     if(window.__ao) window.__ao(window.__ao());
     onlyUI();}
@@ -2027,7 +2046,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     if(!embedded) floorBand.visible=!(ONLYA&&cur.D&&cur.D.parts.every(function(b){return onlyHid(b.poly);}));}
   window.__onlySync=function(){ONLYDIRTY=true;};
   window.__setOnly=function(on){ONLY=!!on; ONLYLEFT=null; ONLYDIRTY=true; if(ONLY&&onlyTypes().length) tLoad(tBuild);};
-  window.__onlyState=function(){return {only:ONLY,active:ONLYA,types:onlyTypes(),left:!!ONLYLEFT,shown:ONLYSET?ONLYSET.size:null};};
+  window.__onlyState=function(){return {only:ONLY,active:ONLYA,types:onlyTypes(),left:!!ONLYLEFT,shown:ONLYSET?ONLYSET.size:null,col:Object.keys(TMESH).filter(function(t){return TMESH[t].visible;})};};
   // 왼쪽 '유형별 실거래가' 칸의 버튼: 지금 보고 있는 유형만 남기고, 다시 누르면 켜 두었던 색으로 되돌린다
   var ONLYTY={apt:['apt','mix'],offi:['offi'],rh:['villa'],sh:['house']};
   function onlyLeftSet(){TON={}; ONLYTY[tr.ty].forEach(function(t){TON[t]=true;}); ONLY=true; ONLYDIRTY=true; tLoad(tBuild);}
