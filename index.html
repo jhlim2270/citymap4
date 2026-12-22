@@ -1473,7 +1473,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   spinBtn.setAttribute('aria-pressed',String(controls.autoRotate));
   function setSpin(on){controls.autoRotate=on;spinBtn.setAttribute('aria-pressed',String(on));}
   spinBtn.addEventListener('click',function(){setSpin(!controls.autoRotate);});
-  ['home','river','wide','school','skel'].forEach(function(n){document.getElementById('v-'+n).addEventListener('click',function(){setSpin(false);goView(n,true);});});
+  ['home','river','yul','wide','school','skel'].forEach(function(n){document.getElementById('v-'+n).addEventListener('click',function(){setSpin(false);goView(n,true);});});
   // station buttons, west to east along the lines: 미금 정자 수내 서현 이매 판교
   (function(){var bar=document.getElementById('stbar'),order=['미금','정자','수내','판교','서현','이매'];
     order.forEach(function(nm){var i=STN.findIndex(function(st){return st[0]===nm;}); if(i<0) return;
