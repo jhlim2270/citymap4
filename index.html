@@ -1477,6 +1477,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     if(D.g==='') return n<=107?'pt:대림':n<=115?'pt:서안':n<=125?'pt:삼익':n<=137?'pt:롯데':'pt:주상복합';
     if(D.g==='시범삼성한신') return n>=112&&n<=128&&n!==119?'시범한신':'시범삼성';
     if(D.g==='경남선경') return n<=108?'느티경남':'느티선경';
+    var v=/^v(\d+)$/.exec(D.g); if(v){var G=VWG[+v[1]]; for(var i=0;i<VWG.length;i++) if(VWG[i][0]===G[0]&&VWG[i][2]===G[2]&&VWG[i][3]===G[3]) return 'v'+i;}   // 도로명 주소가 같으면 한 단지
     return D.g;}
   function subPlace(k){var i=/^v(\d+)$/.exec(k); if(i){var G=VWG[+i[1]], m=/^(.+?(?:마을|촌))/.exec(G[1]);
       return [G[0],G[1]==='판교원로 255'?'판교원마을':m?m[1]:/^아이파크분당/.test(G[1])?'아이파크분당':/건영아파트$/.test(G[1])?'건영아파트':G[1]];}
