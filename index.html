@@ -399,7 +399,7 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
       <ul><li>패널 맨 아래 <b>분당구 유형별 실거래가</b>에서 아파트·오피스텔·빌라·단독·다가구·분양권의 최근 12개월 거래와 월별 3.3㎡당 중간값 추이를 볼 수 있어요. 동과 건물 이름으로 좁혀 보고, 거래가 많은 건물을 누르면 그 건물만 보여요.</li>
       <li><b>지도의 아무 건물이나 누르면</b> 그 건물의 건축물대장 정보(층수·용도·사용승인 연도·세대수)와 오피스텔·빌라·주상복합·분양권 실거래가, 월별 추이가 오른쪽에 나와요(법정동·지번으로 연결). 아파트 단지 건물은 왼쪽 층별 조망 패널이 열려요.</li>
       <li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>건물 유형 색</b>을 켜면 아파트·주상복합·오피스텔·빌라·단독·상가 건물의 지붕과 윗부분에 색이 칠해져 한눈에 구분돼요(건축물대장의 주용도 기준, 대장에 없는 건물은 국토부 거래 자료와 이름으로 분류). <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
-      <li><b>선택한 유형만 남기기</b>를 켜면 고른 유형의 건물만 색 없이 원래 모습으로 남고 나머지 건물은 사라져요. 왼쪽 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요.</li>
+      <li><b>선택한 유형만 남기기</b>를 켜면 고른 유형의 건물만 색 없이 원래 모습으로 남고 나머지 건물은 사라져요. 왼쪽 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요. 오피스텔이면서 상가도 있는 건물처럼 용도가 여러 개면 해당 유형마다 모두 나와요.</li>
       <li><b>지적도</b> 필지 경계선 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
       <li>패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM, 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
@@ -1892,19 +1892,40 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // 그 유형 건물 전체(바닥~옥상)를 진한 색으로 감싼다: 멀리서도 한눈에 보이게
   function tShell(p,top){var g2=grow(p,1.03), lo=Math.min.apply(null,p.map(function(q){return H(q[0],q[1]);}))-1;
     var w=walls(g2,lo,top+.8,null), c=cap(g2,top+.8,null); if(Math.abs(c.position.y)>.01) c.geometry.translate(0,c.position.y,0); return [w.geometry,c.geometry];}
+  // 용도가 겹치는 건물은 유형을 여러 개 갖는다. 맨 앞이 대표 유형(색이 겹칠 때 쓰는 색)
+  // OFFJ: 2026년 1~12월 신고분에 오피스텔 거래가 있던 지번 + 분당인텔리지1. 열 때 받은 최신 거래도 함께 본다
+  var OFFJ={}; '10300:25-1 10200:6-6 11400:156 10300:162-2 10500:255-1 10300:168-1 10300:165-1 10300:16-1 10300:24 10700:219-2 10300:17-2 11400:9-1 11400:18 10500:245-1 10200:10-1 11100:161 10500:270-3 11000:529 11100:147 10300:166-2 10200:16-7 11100:210 11400:187-2 10200:5-2 10500:276-1 10300:16-2 10500:251-3 11000:540 10200:11-1 10300:27 11600:660 10700:264-1 10700:514-4 11400:189-1 10700:264-3 10700:342-2 10200:22-1 10300:215 11500:913 10200:23-1 10300:7 10700:367-6 10700:219-1 10200:16-4 10700:345-2 10200:4-3 10700:149-6 10700:360-1 11100:170 10900:653 10300:162-1 10900:647 10200:21-2 10900:658 10700:367-5 10300:166-1 11100:172 10300:166-3 11100:171 11400:187-3 11000:539-1 10700:513-3 10900:713 10900:617 10700:342-3 10900:659 10500:245-4 11100:165 11600:618-1 10300:154-1 10500:275 10200:4-2 11400:187-5 10900:684 10700:220-1 10500:250-4 10200:6-2 10800:625 11500:943 11600:661 11600:661-1 10900:655 10300:28-1 10300:157-2 10700:275-3 11600:618 11500:947 10900:657 11600:616-2 11600:614-1 11600:616-1 10900:691 10300:157-9 10500:93 11600:614-2 11600:662 11400:204-8 10700:149-2 10500:88 10100:173-1 10900:714'.split(' ').forEach(function(q){OFFJ[q]=1;});
+  // 흔히 주상복합으로 부르는 단지 가운데 대장에는 아파트로만 적힌 곳
+  var MIXJ={}; '10300:6 10300:9 10300:10-1 10300:11 10300:28-1 10300:169-1 10300:174-1 10300:180 10300:14-3 11100:201'.split(' ').forEach(function(q){MIXJ[q]=1;});
+  // 단지 모형: 모형 묶음 번호별 유형 (44·45 효자촌주상복합, 46 분당지웰푸르지오, 65 파크리버 오피스텔동, 67 미켈란쉐르빌, 71 아데나팰리스, 72~74 아이파크, 88 파크뷰, 120 스타파크, 121·122 알파리움)
+  var VGT={44:['apt','mix','shop'],45:['apt','mix','shop'],46:['apt','mix'],65:['offi'],67:['apt','mix','shop'],71:['apt','mix','shop'],72:['apt','mix'],73:['apt','mix','shop'],74:['apt','mix'],88:['apt','mix'],120:['apt','mix'],121:['apt','mix'],122:['apt','mix']};
+  function ownTypes(b){if(b.vw) return VGT[b.vg]||['apt']; var n=b.name||''; if(n.indexOf('@로얄팰리스')<0) return ['apt'];
+    return /^W?0@/.test(n)?['offi']:/^W?A@/.test(n)?['apt','mix','offi','shop']:['apt','mix'];}          // W0 하우스빌은 오피스텔, A동은 업무·근린생활시설 포함
+  function tTypes(b,sets){var key=b.j, n=b.n||'', k=b.k, a=(b.i||'').split('/'), txt=a.slice(3).join('/'), RC={A:'apt',M:'mix',O:'offi',V:'villa',H:'house',S:'shop',W:'shop',X:'shop'}, t=null, out=[];
+    function add(x){if(out.indexOf(x)<0) out.push(x);}
+    var deal=(sets.offi[key]||OFFJ[key])&&b.f>=4, rest=txt.replace(/업무시설\s*\(\s*오피스텔/g,''), shop=/근린|판매|업무|상가|점포|소매|사무/.test(rest);
+    if(b.c==='E'){if(shop) add('shop'); return out;}
+    if(RC[b.c]) t=RC[b.c];                                                         // 건축물대장 주용도
+    else if(sets.offi[key]||/오피스텔|텔$/.test(n)) t='offi'; else if(sets.villa[key]||k==='y') t='villa'; else if(sets.apt[key]||/주상복합/.test(n)||(k==='a'&&b.f>=10)) t='mix';
+    else if(k==='h') t='house'; else if(k==='s') return out; else t='shop';
+    if((b.c==='W'||b.c==='S')&&deal) add('offi');                                  // 대장에는 업무시설이지만 오피스텔로 거래되는 건물
+    add(t);
+    if(/오피스텔/.test(txt)||(deal&&'AMWS'.indexOf(b.c)>=0)) add('offi');
+    if(b.c==='A'&&MIXJ[key]&&b.f>=4) add('mix');
+    if(b.c==='M'&&b.f>=4&&+a[1]>0) add('apt');
+    if(b.c==='V'&&/아파트/.test(txt)) add('apt');
+    if(/연립|다세대/.test(txt)) add('villa');
+    if(/단독|다가구|다중/.test(txt)) add('house');
+    if(shop||b.c==='M') add('shop');
+    return out;}
   function tClassify(sets){var cls={apt:[],mix:[],offi:[],villa:[],house:[],shop:[]};
-    var seenP=[]; OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')){cls.apt.push({p:b.poly,top:b.top}); seenP.push(b.poly);}});
-    if(typeof DONGS!=='undefined') Object.keys(DONGS).forEach(function(id){(DONGS[id].parts||[]).forEach(function(b){if(b.poly&&b.top!=null&&seenP.indexOf(b.poly)<0){cls.apt.push({p:b.poly,top:b.top}); seenP.push(b.poly);}});});
-    Object.keys(STB).forEach(function(k){STB[k].forEach(function(b){if(!b.j) return; var top=b.top||(b.top=bTop(b)), key=b.j, n=b.n||'', t;
-      var RC={A:'apt',M:'mix',O:'offi',V:'villa',H:'house',S:'shop',W:'shop',X:'shop'};
-      if(b.c==='E') return;
-      if(RC[b.c]) t=RC[b.c];                                                       // 건축물대장 주용도
-      else if(sets.offi[key]||/오피스텔|텔$/.test(n)) t='offi'; else if(sets.villa[key]||k==='y') t='villa'; else if(sets.apt[key]||/주상복합/.test(n)||(k==='a'&&b.f>=10)) t='mix';
-      else if(k==='h') t='house'; else if(k==='s') return; else t='shop';
-      cls[t].push({p:b.p,top:top});});});
+    function put(p,top,ts){var e={p:p,top:top,ts:ts}; ts.forEach(function(t){cls[t].push(e);});}
+    var seenP=[]; OWN.forEach(function(b){if(b.poly&&b.top!=null&&!/~p$/.test(b.name||'')){put(b.poly,b.top,ownTypes(b)); seenP.push(b.poly);}});
+    if(typeof DONGS!=='undefined') Object.keys(DONGS).forEach(function(id){(DONGS[id].parts||[]).forEach(function(b){if(b.poly&&b.top!=null&&seenP.indexOf(b.poly)<0){put(b.poly,b.top,ownTypes(b)); seenP.push(b.poly);}});});
+    Object.keys(STB).forEach(function(k){STB[k].forEach(function(b){if(!b.j) return; put(b.p,b.top||(b.top=bTop(b)),tTypes(b,sets));});});
     return cls;}
   function tBuild(){Object.keys(TCOL).forEach(function(t){if(TMESH[t]){scene.remove(TMESH[t]); TMESH[t].geometry.dispose(); delete TMESH[t];}
-      if(!TON[t]||!TCLS) return; var gs=[]; TCLS[t].forEach(function(b){gs.push.apply(gs,tShell(b.p,b.top));}); if(!gs.length) return; TMESH[t]=tMerge(gs,TCOL[t]); scene.add(TMESH[t]);}); ONLYDIRTY=true;}
+      if(!TON[t]||!TCLS) return; var gs=[]; TCLS[t].forEach(function(b){for(var q=0;q<b.ts.length;q++) if(TON[b.ts[q]]){if(b.ts[q]===t) gs.push.apply(gs,tShell(b.p,b.top)); break;}}); if(!gs.length) return; TMESH[t]=tMerge(gs,TCOL[t]); scene.add(TMESH[t]);}); ONLYDIRTY=true;}
   function tLoad(done){if(TCLS){done(); return;} if(TBUSY) return; TBUSY=true; tStatus('국토부 자료로 건물 유형을 나누는 중…');
     var kinds={offi:['offi-trade','offi-rent'],villa:['rh-trade','rh-rent'],apt:['trade','rent']}, sets={offi:{},villa:{},apt:{}}, jobs=[];
     Object.keys(kinds).forEach(function(s){kinds[s].forEach(function(kind){pxMonths().forEach(function(ym){jobs.push(pxGet(kind,ym).then(function(j){(j.items||[]).forEach(function(r){var c=UMDC[r.umd]; if(c&&r.jibun) sets[s][c+':'+r.jibun]=1;});},function(){}));});});});
@@ -2007,7 +2028,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   function onlyTypes(){return Object.keys(TCOL).filter(function(t){return TON[t];});}
   function onlyNodes(){var a=ONLYNC.concat(ONLYNB); world.children.forEach(function(o){if(o.userData.bldg) a.push(o);}); scene.children.forEach(function(o){if(o.userData.glb) a.push(o);}); return a;}
   // 남길 건물의 윤곽 모음. 아파트 단지 모형이 대신 그리고 있는 주상복합·오피스텔·빌라는 그 모형을 남긴다
-  function onlySet(){var S=new Set(), byN={}, mine=[]; onlyTypes().forEach(function(t){TCLS[t].forEach(function(b){S.add(b.p); if((t==='mix'||t==='offi'||t==='villa')&&vwCovers(b.p)) mine.push(centre(b.p));});});
+  function onlySet(){var S=new Set(), byN={}, mine=[]; onlyTypes().forEach(function(t){TCLS[t].forEach(function(b){S.add(b.p); if((b.ts[0]==='mix'||b.ts[0]==='offi'||b.ts[0]==='villa')&&vwCovers(b.p)) mine.push(centre(b.p));});});
     if(mine.length) OWN.forEach(function(o){if(!S.has(o.poly)){var g=grow(o.poly,1.15); if(mine.some(function(c){return inside(g,c[0],c[1]);})) S.add(o.poly);}});
     function nm(o){return o.name.split('~')[0]+(o.vw?'#'+o.vg:'');}
     OWN.forEach(function(o){if(S.has(o.poly)) byN[nm(o)]=1;}); OWN.forEach(function(o){if(o.name.indexOf('~')>=0&&byN[nm(o)]) S.add(o.poly);});
@@ -2025,7 +2046,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   // 숨긴 건물의 이름표도 함께 숨긴다. 역과 하천·공원·산 이름은 남긴다
   function onlyLabels(){var C={near:{},res:{}}, S=50;
     function put(m,x,z){var k=Math.floor(x/S)+','+Math.floor(z/S); (m[k]=m[k]||[]).push([x,z]);}
-    onlyTypes().forEach(function(t){TCLS[t].concat(t==='shop'?ONLYPL:[]).forEach(function(b){var c=centre(b.p); put(C.near,c[0],c[1]); if(t==='apt') put(C.res,c[0],c[1]);});});
+    onlyTypes().forEach(function(t){TCLS[t].concat(t==='shop'?ONLYPL:[]).forEach(function(b){var c=centre(b.p); put(C.near,c[0],c[1]); if(t==='apt'||(b.ts&&b.ts.indexOf('apt')>=0)) put(C.res,c[0],c[1]);});});
     function has(m,x,z,r){var n=Math.ceil(r/S),gx=Math.floor(x/S),gz=Math.floor(z/S); for(var i=-n;i<=n;i++)for(var j=-n;j<=n;j++){var l=m[(gx+i)+','+(gz+j)]; if(l) for(var q=0;q<l.length;q++) if(Math.hypot(l[q][0]-x,l[q][1]-z)<=r) return true;} return false;}
     return LABELS.map(function(l){var k=l[5],x=l[1],z=l[3]; if(k==='stn'||k==='nat') return false; if(k==='sch') return true;
       if(k==='dong') return !has(C.near,x,z,8); if(k==='bld') return !has(C.near,x,z,40);
