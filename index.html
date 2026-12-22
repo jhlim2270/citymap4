@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>동판교/분당 국토부 실거래가 지도</title>
 <meta name="description" content="분당·동판교 아파트를 3D 지도로 보고, 동과 층을 골라 창밖 조망과 국토부 실거래가를 함께 확인합니다.">
 <meta property="og:type" content="website">
@@ -346,6 +347,113 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .tr-only:hover{background:var(--hl)}
 .tr-only[aria-pressed="true"]{background:var(--acc);color:#fff}
 </style>
+<style id="mob-css">
+/* 휴대폰 화면: 위 제목줄, 아래 탭, 끌어서 여닫는 시트. html.mob 일 때만 쓰인다 */
+#mtop,#mtab,#mcard,#mview,#mtip,.m-grab,.m-g{display:none}
+html.mob{--tab:calc(58px + env(safe-area-inset-bottom));--top:calc(48px + env(safe-area-inset-top));--sheet:0px;--side:0px;overscroll-behavior:none}
+html.mob body{position:fixed;inset:0;height:auto;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+html.mob button{touch-action:manipulation}
+html.mob #stage,html.mob #labels{top:var(--top);bottom:max(var(--tab),var(--sheet));right:var(--side)}
+html.mob #labels span{font-size:11.5px;padding:2px 6px}
+html.mob #labels span.dong{font-size:10.5px;padding:1px 5px}
+html.mob #mtop{position:fixed;left:0;right:0;top:0;height:var(--top);box-sizing:border-box;padding:env(safe-area-inset-top) 8px 0 14px;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--line);border-top:3px solid var(--acc);z-index:20}
+html.mob #mtop h1{margin:0;flex:none;font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+html.mob #msel{margin-left:auto;min-width:0;max-width:62%;min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.mob #mtab{position:fixed;left:0;right:0;bottom:0;height:var(--tab);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);z-index:30}
+html.mob #mtab button{border:0;background:none;color:var(--ink-dim);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;min-width:0;border-top:2px solid transparent;margin-top:-1px}
+html.mob #mtab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:square}
+html.mob #mtab button[aria-expanded="true"]{color:var(--acc);border-top-color:var(--acc)}
+/* 시트 공통 */
+html.mob .vp,html.mob .lp,html.mob .hp,html.mob .bp,html.mob .bar{display:none!important}
+html.mob[data-m=vp] .vp,html.mob[data-m=lp] .lp,html.mob[data-m=hp] .hp,html.mob[data-m=bp] .bp,html.mob[data-m=go] .bar,html.mob[data-m=env] .bar{
+  display:flex!important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:12px;position:fixed;left:0;right:0;top:auto;bottom:var(--tab);width:auto;max-width:none;box-sizing:border-box;
+  height:auto;max-height:var(--mh,48vh);max-height:var(--mh,48dvh);overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0;padding:0 16px 16px;background:#fff!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:0 -4px 18px rgba(16,24,40,.12)!important;z-index:25;animation:msheet .22s ease-out;transform:translateY(var(--dy,0))}
+html.mob.big{--mh:calc(100dvh - var(--tab) - var(--top) - 24px)}
+@keyframes msheet{from{transform:translateY(60px);opacity:.3}to{transform:none;opacity:1}}
+html.mob .m-grab{display:flex;position:sticky;top:0;z-index:3;flex:none;align-items:center;gap:8px;margin:0 -16px;padding:14px 6px 6px 16px;background:#fff;border-bottom:1px solid var(--hair);touch-action:none;cursor:grab}
+html.mob .m-grab::before{content:"";position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;background:#c3cbd7}
+html.mob .m-grab b{flex:1;min-width:0;font-size:16px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.mob .m-grab button{flex:none;width:44px;height:40px;border:0;background:none;color:var(--ink-dim);font-size:22px;line-height:1}
+html.mob .m-g{display:block;margin:2px 0 -6px;font-size:12.5px;font-weight:600;color:var(--ink-dim)}
+html.mob .vp-head,html.mob .lp-head,html.mob .hp-head{display:none!important}
+html.mob .vp.closed .vp-body,html.mob .vp-body{display:flex!important}
+html.mob .bar .seg.st{order:0}
+html.mob .vp>*,html.mob .hp>*,html.mob .lp>*,html.mob .bar>*{flex:none}
+/* 조망·시세 */
+html.mob .vp select,html.mob .tr-f select,html.mob .tr-f input{font-size:16px!important;min-height:46px}
+html.mob .vp-row2{grid-template-columns:1.35fr 1fr}
+html.mob .vp-u button,html.mob .px-seg button{min-height:42px;font-size:14px}
+html.mob .vp-floor{grid-template-columns:48px 1fr 48px 58px;gap:8px}
+html.mob .vp-floor button{min-height:48px;font-size:22px}
+html.mob .vp-floor input{height:44px}
+html.mob .vp-dir{display:grid;grid-template-columns:repeat(4,1fr)}
+html.mob .vp-dir button{min-height:44px;padding:4px;font-size:14px}
+html.mob .vp-go{min-height:50px;font-size:16px}
+html.mob .px-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+html.mob .px-chips::-webkit-scrollbar{display:none}
+html.mob .px-chips button{flex:none;min-height:40px;padding:6px 13px;font-size:13.5px}
+html.mob .px-list{max-height:none}
+html.mob .px-r{padding:10px;font-size:14px;grid-template-columns:70px 1fr auto}
+html.mob .px-t{font-size:15.5px}
+html.mob .tr-only{align-self:stretch;min-height:46px;font-size:14px}
+/* 이동·화면: 옆으로 숨지 않게 칸으로 펼친다 */
+html.mob .bar .seg{display:none!important;overflow:visible;box-shadow:none!important;border:0!important;padding:0!important;gap:6px;background:none!important;max-width:none}
+html.mob .bar .pill{display:none!important;box-shadow:none!important}
+html.mob[data-m=go] .bar .seg.st,html.mob[data-m=go] .bar .seg.vw,html.mob[data-m=env] .bar .seg:not(.st):not(.vw){display:grid!important;grid-template-columns:repeat(3,1fr)}
+html.mob[data-m=env] .bar .seg[aria-label="날씨"]{grid-template-columns:repeat(5,1fr)!important}
+html.mob .bar .seg button,html.mob .bar .pill{min-height:46px;padding:4px 6px;font-size:14px;border:1px solid var(--line)!important;white-space:normal;line-height:1.25;width:100%}
+html.mob .bar .seg button[aria-pressed="true"]{border-color:var(--acc)!important}
+html.mob[data-m=go] .bar #topview,html.mob[data-m=env] .bar #spin,html.mob[data-m=env] .bar #under,html.mob[data-m=env] .bar #city,html.mob[data-m=env] .bar #parcels{display:block!important}
+html.mob[data-m=env] .bar .m-p{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html.mob .bar .m-p{display:none}
+html.mob[data-m=go] .bar .m-g:not(.go),html.mob[data-m=env] .bar .m-g:not(.env){display:none}
+/* 표시 */
+html.mob .lp.closed .lp-body,html.mob .lp-body{display:grid!important;grid-template-columns:1fr 1fr;gap:0 12px;border:0!important;margin:0;padding:0}
+html.mob .lp-body .lp-g,html.mob .lp-body .lp-tst,html.mob .lp-body .lp-only,html.mob .lp-body #lp-ao{grid-column:1/-1}
+html.mob .lp-body button{min-height:44px;font-size:14.5px;margin:0;padding:4px 2px!important}
+html.mob .lp-body button::before{width:20px!important;height:20px!important}
+html.mob .lp-g{font-size:12.5px!important}
+/* 사용법 */
+html.mob .hp{font-size:14.5px}
+html.mob .hp-t{font-size:14px}
+html.mob .hp-t th:nth-child(2),html.mob .hp-t td:nth-child(2),html.mob .hp .pc{display:none}
+/* 건물 정보 */
+html.mob .bp-head .vp-tog{min-height:40px}
+html.mob .bp{font-size:14px}
+/* 건물을 눌렀을 때 뜨는 작은 카드 */
+html.mob #mcard:not([hidden]){position:fixed;left:10px;right:10px;bottom:calc(var(--tab) + 10px);display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--acc);box-shadow:0 4px 18px rgba(16,24,40,.18);z-index:22;box-sizing:border-box}
+html.mob #mcard p{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em;align-self:center;min-width:0}
+html.mob #mcard .x{width:40px;height:36px;margin:-4px -8px -4px 0;border:0;background:none;font-size:21px;color:var(--ink-dim)}
+html.mob #mcard div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.mob #mcard div button{min-height:46px;font-size:14.5px;font-weight:600;border:1px solid var(--acc);background:#fff;color:var(--acc)}
+html.mob #mcard div button:first-child{background:var(--acc);color:#fff}
+html.mob:not([data-m=""]) #mcard,html.mob .viewing #mcard{display:none}
+/* 처음 한 번 뜨는 안내 */
+html.mob #mtip:not([hidden]){position:fixed;left:10px;right:10px;top:calc(var(--top) + 10px);display:flex;align-items:center;gap:8px;padding:8px 4px 8px 14px;background:rgba(24,33,45,.92);color:#fff;font-size:13.5px;line-height:1.45;z-index:21}
+html.mob #mtip span{flex:1}html.mob #mtip button{flex:none;width:44px;height:40px;border:0;background:none;color:#fff;font-size:21px}
+/* 창밖 조망 */
+html.mob .viewing #mtab,html.mob .viewing #mtop,html.mob .viewing #mtip{display:none!important}
+html.mob.view #stage,html.mob.view #labels{top:0;bottom:0;right:0}
+html.mob .viewing #mview{display:block}
+html.mob #mview .out{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));min-height:44px;padding:0 16px 0 12px;font-size:14.5px;font-weight:600;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px rgba(16,24,40,.2);z-index:22}
+html.mob #mview .ctl{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:52px 1fr 52px 1.05fr;background:#fff;border:1px solid var(--line);border-top:3px solid var(--acc);box-shadow:0 2px 14px rgba(16,24,40,.25);z-index:22}
+html.mob #mview .ctl>*{min-height:52px;border:0;border-left:1px solid var(--hair);background:none;color:var(--ink);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+html.mob #mview .ctl>*:first-child{border-left:0}
+html.mob #mview .ctl .s{font-size:24px;color:var(--acc)}
+html.mob #mview .ctl output{font-size:17px;font-weight:700;color:var(--acc)}
+html.mob .viewing .hint{display:none!important}
+html.mob #mview p{position:fixed;left:0;right:0;top:calc(68px + env(safe-area-inset-top));margin:0 auto;width:max-content;max-width:calc(100% - 32px);padding:7px 12px;background:rgba(24,33,45,.85);color:#fff;font-size:13px;pointer-events:none;animation:mhint 5s forwards;z-index:21}
+@keyframes mhint{0%,75%{opacity:1}100%{opacity:0}}
+html.mob .ptoast{bottom:calc(max(var(--tab),var(--sheet)) + 12px);z-index:26;font-size:14px}
+/* 가로로 눕힌 휴대폰: 시트가 오른쪽에 선다 */
+html.mob.land{--tab:calc(46px + env(safe-area-inset-bottom));--top:calc(38px + env(safe-area-inset-top))}
+html.mob.land #mtab button{flex-direction:row;gap:6px;font-size:12.5px}html.mob.land #mtab svg{width:17px;height:17px}
+html.mob.land #msel{min-height:28px}
+html.mob.land .vp,html.mob.land .lp,html.mob.land .hp,html.mob.land .bp,html.mob.land .bar{left:auto!important;width:min(380px,52vw)!important;top:var(--top)!important;max-height:none!important;border-left:1px solid var(--line)!important;padding-right:calc(16px + env(safe-area-inset-right))!important}
+html.mob.land #mcard:not([hidden]){left:auto;width:360px}
+html.mob.land #mview .ctl{left:auto;width:380px}
+html.mob .bp #bp-x{display:none}
+</style>
 </head>
 <body>
 <div id="stage" aria-label="동판교/분당 국토부 실거래가 지도. 끌어서 돌리고, 두 손가락이나 휠로 확대합니다."></div>
@@ -381,14 +489,14 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
       <tr><td>돌리기·기울이기</td><td>오른쪽 버튼으로 끌기</td><td>두 손가락으로 돌리기</td></tr>
       <tr><td>확대·축소</td><td>마우스 휠</td><td>두 손가락 벌리기·오므리기</td></tr>
       <tr><td>그곳으로 가기</td><td>두 번 클릭</td><td>두 번 탭</td></tr></table>
-      <p>키보드로도 움직일 수 있어요. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 앞뒤·좌우, <kbd>Q</kbd><kbd>E</kbd> 회전, <kbd>R</kbd><kbd>F</kbd> 높이.</p></div>
+      <p class="pc">키보드로도 움직일 수 있어요. <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 앞뒤·좌우, <kbd>Q</kbd><kbd>E</kbd> 회전, <kbd>R</kbd><kbd>F</kbd> 높이.</p></div>
     <div class="hp-s"><h3><i>02</i>시점 바꾸기</h3>
       <ul><li><b>역 이름</b> (미금·정자·수내·판교·서현·이매)을 누르면 그 역 주변 단지로 날아갑니다.</li>
       <li><b>단지 · 중앙공원 쪽 · 중앙공원 · 율동공원 · 넓게 보기 · 학교 · 탄천·노선</b>은 미리 잡아 둔 시점이에요. <b>눈높이</b>는 사람 키 높이에서 봅니다.</li>
       <li><b>위에서 보기</b>는 북쪽을 위로 둔 항공 시점이에요. 필지 경계(지적도)도 함께 켜집니다.</li>
       <li><b>낮·노을·밤</b>과 <b>맑음~안개</b>로 시간과 날씨를 바꿀 수 있어요.</li></ul></div>
     <div class="hp-s"><h3><i>03</i>내 층에서 보이는 조망</h3>
-      <ol><li>왼쪽 위 칸에서 <b>단지</b>와 <b>동</b>을 고르세요. <b>통합 단지</b>는 파크타운·양지마을처럼 마을 전체를, <b>세부 단지</b>는 파크타운 대림·양지마을 5단지처럼 단지 하나씩을 골라 실거래가를 따로 보여 줘요. 지도에서 건물을 바로 눌러도 됩니다.</li>
+      <ol><li><b>조망</b> 칸에서 <b>단지</b>와 <b>동</b>을 고르세요. <b>통합 단지</b>는 파크타운·양지마을처럼 마을 전체를, <b>세부 단지</b>는 파크타운 대림·양지마을 5단지처럼 단지 하나씩을 골라 실거래가를 따로 보여 줘요. 지도에서 건물을 바로 눌러도 됩니다.</li>
       <li><b>층</b>은 막대를 끌거나 <b>−</b> <b>+</b>로 한 층씩 고릅니다.</li>
       <li><b>창 방향</b>(남향·동향 등)을 고르고 <b>이 층에서 보기</b>를 누르세요.</li>
       <li>그 층 창가에서 끌어서 둘러보고, 휠·핀치로 당겨 봅니다. <b>밖에서 보기</b>나 <kbd>Esc</kbd>로 돌아옵니다.</li></ol></div>
@@ -400,11 +508,11 @@ button:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
       <p class="hp-n">줄이 그어진 거래는 해제된 거래예요. 계약 후 30일 안에 신고하므로 최근 한 달 거래는 덜 올라와 있고, 동·호수는 공개되지 않습니다. 호가가 아닌 신고가입니다.</p></div>
     <div class="hp-s"><h3><i>05</i>그 밖의 버튼</h3>
       <ul><li>패널 맨 아래 <b>분당구 유형별 실거래가</b>에서 아파트·오피스텔·빌라·단독·다가구·분양권의 최근 12개월 거래와 월별 3.3㎡당 중간값 추이를 볼 수 있어요. 동과 건물 이름으로 좁혀 보고, 거래가 많은 건물을 누르면 그 건물만 보여요.</li>
-      <li><b>지도의 아무 건물이나 누르면</b> 그 건물의 건축물대장 정보(층수·용도·사용승인 연도·세대수)와 오피스텔·빌라·주상복합·분양권 실거래가, 월별 추이가 오른쪽에 나와요(법정동·지번으로 연결). 아파트 단지 건물은 왼쪽 층별 조망 패널이 열려요.</li>
-      <li>오른쪽 위 <b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>건물 유형 색</b>을 켜면 아파트·주상복합·오피스텔·빌라·단독·상가 건물의 지붕과 윗부분에 색이 칠해져 한눈에 구분돼요(건축물대장의 주용도 기준, 대장에 없는 건물은 국토부 거래 자료와 이름으로 분류). <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
-      <li><b>선택한 유형만 남기기</b>를 켜면 고른 유형의 건물만 색 없이 원래 모습으로 남고 나머지 건물은 사라져요. 왼쪽 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요. 오피스텔이면서 상가도 있는 건물처럼 용도가 여러 개면 해당 유형마다 모두 나와요.</li>
+      <li><b>지도의 아무 건물이나 누르면</b> 그 건물의 건축물대장 정보(층수·용도·사용승인 연도·세대수)와 오피스텔·빌라·주상복합·분양권 실거래가, 월별 추이가 나와요(법정동·지번으로 연결). 아파트 단지 건물은 층별 조망이 열려요.</li>
+      <li><b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>건물 유형 색</b>을 켜면 아파트·주상복합·오피스텔·빌라·단독·상가 건물의 지붕과 윗부분에 색이 칠해져 한눈에 구분돼요(건축물대장의 주용도 기준, 대장에 없는 건물은 국토부 거래 자료와 이름으로 분류). <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
+      <li><b>선택한 유형만 남기기</b>를 켜면 고른 유형의 건물만 색 없이 원래 모습으로 남고 나머지 건물은 사라져요. 조망 칸의 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요. 오피스텔이면서 상가도 있는 건물처럼 용도가 여러 개면 해당 유형마다 모두 나와요.</li>
       <li><b>지적도</b> 필지 경계선 · <b>주변 건물</b> 단지 밖 건물 · <b>지하 보기</b> 지하철 노선 · <b>자동 회전</b></li>
-      <li>패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
+      <li class="pc">패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM(중앙공원 언덕은 SRTM), 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
   </div>
 </section>
@@ -1277,13 +1385,15 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   window.__labOn=function(k){return !!LCAT[k];};
   var labelBox=document.getElementById('labels'), labelEls=LABELS.map(function(l){var e=document.createElement('span');e.textContent=l[0];if(l[4])e.className=l[4]===2?'dong':'main';if(l[5]==='sch'||l[5]==='sub')e.className=l[5];labelBox.appendChild(e);return e;});
   var showLabels=true, V=new THREE.Vector3();
-  var labW=0,labH=0,labSt=[]; window.addEventListener('resize',function(){labW=0;});
+  var labW=0,labH=0,labSt=[],labOrd=null; window.addEventListener('resize',function(){labW=0;});
   function placeLabels(){
     if(!showLabels) return;
     if(!labW||labW<0){labW=stage.clientWidth;labH=stage.clientHeight;}
-    var cd=camera.position.distanceTo(controls.target);
-    for(var i=0;i<LABELS.length;i++){var l=LABELS[i],on=(l[4]!==2||(!viewing&&cd<650))&&(l[4]!==3||cd<1700)&&labShow(l)&&!(ONLYH&&ONLYH[i]);
-      if(on){V.set(l[1],l[2],l[3]); V.project(camera); on=V.z<1&&V.z>-1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05;}
+    var cd=camera.position.distanceTo(controls.target), mob=!!window.__mob, BX=[];
+    if(!labOrd||labOrd.length!==LABELS.length) labOrd=LABELS.map(function(l,i){return i;}).sort(function(a,b){var p=function(l){return l[5]==='stn'?0:l[4]===1?1:l[4]===2?4:l[4]===3?3:2;}; return p(LABELS[a])-p(LABELS[b])||a-b;});
+    for(var oi=0;oi<LABELS.length;oi++){var i=mob?labOrd[oi]:oi,l=LABELS[i],on=(l[4]!==2||(!viewing&&cd<650))&&(l[4]!==3||cd<1700)&&labShow(l)&&!(ONLYH&&ONLYH[i]);
+      if(on){V.set(l[1],l[2],l[3]); V.project(camera); on=V.z<1&&V.z>-1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05;
+        if(on&&mob){var bx=(V.x+1)/2*labW,by=(1-V.y)/2*labH,hw=l[0].length*(l[4]===2?3.6:5.4)+9; if(bx-hw<2||bx+hw>labW-2||by<24||by>labH-4) on=false; for(var q=0;on&&q<BX.length;q++) if(Math.abs(BX[q][0]-bx)<BX[q][2]+hw&&Math.abs(BX[q][1]-by)<23){on=false;break;} if(on) BX.push([bx,by,hw]);}}
       if(labSt[i]!==on||(on&&labelEls[i].style.display!=='block')){labSt[i]=on; labelEls[i].style.display=on?'block':'none';}
       if(on) labelEls[i].style.transform='translate(-50%,-100%) translate('+((V.x+1)/2*labW).toFixed(1)+'px,'+((1-V.y)/2*labH).toFixed(1)+'px)';}
   }
@@ -1642,8 +1752,8 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   var nameBtn=document.getElementById('names');
   nameBtn.addEventListener('click',function(){showLabels=!showLabels;nameBtn.setAttribute('aria-pressed',String(showLabels));labelBox.style.display=showLabels?'block':'none';});
 
-  function resize(){ if(typeof composer!=='undefined'&&composer){composer.setSize(innerWidth,innerHeight);}
-    var w=stage.clientWidth||window.innerWidth, h=stage.clientHeight||window.innerHeight;
+  function resize(){ var w=stage.clientWidth||window.innerWidth, h=stage.clientHeight||window.innerHeight;
+    if(typeof composer!=='undefined'&&composer){composer.setSize(w,h);}
     renderer.setSize(w,h,false);
     camera.aspect=w/h; camera.fov=viewing?look.fov:(w<h?48:34); camera.updateProjectionMatrix();
   }
@@ -2444,6 +2554,65 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
   t.addEventListener('click',function(){open(lp.classList.contains('closed'));});
   var st=null; try{st=localStorage.getItem('cm4-lp');}catch(e){} open(st===null?innerWidth>760:st==='1');
   sync(); setTimeout(sync,1500);
+})();
+</script>
+<div id="mtop"><h1>동판교·분당 실거래가</h1><button type="button" id="msel" aria-label="선택한 동과 층. 누르면 조망·시세가 열립니다"></button></div>
+<div id="mcard" hidden><p id="mcard-t"></p><button type="button" class="x" aria-label="닫기">×</button><div><button type="button" id="mcard-v">이 층에서 보기</button><button type="button" id="mcard-p">시세·층 고르기</button></div></div>
+<div id="mtip" hidden><span>한 손가락으로 옮기고, 두 손가락으로 돌리거나 확대해요. 건물을 누르면 조망과 시세가 나와요.</span><button type="button" aria-label="안내 닫기">×</button></div>
+<div id="mview"><button type="button" class="out">← 밖에서 보기</button><p>끌어서 둘러보고, 두 손가락으로 확대해요</p><div class="ctl"><button type="button" class="s" data-c="vp-dn" aria-label="한 층 아래로">−</button><output id="mv-f"></output><button type="button" class="s" data-c="vp-up" aria-label="한 층 위로">+</button><button type="button" id="mv-d" aria-label="창 방향 바꾸기"></button></div></div>
+<nav id="mtab" aria-label="메뉴">
+<button type="button" data-m="vp"><svg viewBox="0 0 24 24"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg>조망·시세</button>
+<button type="button" data-m="go"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.500C19 14.8 12 21 12 21zM12 7v5M9.5 9.500h5"/></svg>이동</button>
+<button type="button" data-m="lp"><svg viewBox="0 0 24 24"><path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5"/></svg>표시</button>
+<button type="button" data-m="env"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.400M17.6 17.6 19 19M5 19l1.4-1.400M17.6 6.4 19 5"/></svg>시간·날씨</button>
+<button type="button" data-m="hp"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.500a2.5 2.5 0 1 1 3.5 2.300c-.7.3-1 .8-1 1.700M12 16.500v.2"/></svg>사용법</button>
+</nav>
+<script>
+(function(){
+  if(/[?&]embed/.test(location.search)) return;
+  var R=document.documentElement,B=document.body,$=function(i){return document.getElementById(i);},bar=document.querySelector('.bar'),stage=$('stage'),bp=$('bp'),hp=$('hp'),cur='',on=false,tap=0;
+  var mq=matchMedia('(max-width:760px),(max-height:480px) and (pointer:coarse)'), S={vp:$('vp'),go:bar,env:bar,lp:$('lp'),hp:hp,bp:bp}, N={vp:'조망·시세',lp:'지도 표시',hp:'사용법',bp:'건물 정보'};
+  function key(){return cur;}
+  // 시트마다 손잡이를 단다: 아래로 끌면 닫히고 위로 끌면 커진다
+  function grab(el,name){if(!el||el.querySelector(':scope>.m-grab')) return; var g=document.createElement('div'); g.className='m-grab'; g.innerHTML='<b></b><button type="button" aria-label="닫기">×</button>'; g.firstChild.textContent=name; el.insertBefore(g,el.firstChild);
+    g.lastChild.addEventListener('click',function(){open('');}); var y0=null,dy=0; g.addEventListener('pointerdown',function(e){if(e.target===g.lastChild) return; y0=e.clientY; dy=0; g.setPointerCapture(e.pointerId);});
+    g.addEventListener('pointermove',function(e){if(y0===null) return; dy=e.clientY-y0; if(!R.classList.contains('land')) el.style.setProperty('--dy',Math.max(-40,dy)+'px');});
+    function end(){if(y0===null) return; y0=null; el.style.removeProperty('--dy'); if(R.classList.contains('land')) return; if(dy>70){if(R.classList.contains('big')&&dy<220) big(false); else open('');} else if(dy<-35) big(true); else if(Math.abs(dy)<5) big(!R.classList.contains('big'));} g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);}
+  function big(v){R.classList.toggle('big',v); fit();}
+  // 시트가 가린 만큼 지도를 줄여, 보고 있던 곳이 늘 화면 가운데에 남게 한다
+  var ft=0,last=''; function fit(){clearTimeout(ft); ft=setTimeout(function(){var el=cur&&S[cur],land=R.classList.contains('land'),h=0,w=0; if(on&&el){if(land) w=el.offsetWidth; else h=Math.min(el.offsetHeight+$('mtab').offsetHeight,innerHeight*.6);} R.style.setProperty('--sheet',Math.round(h)+'px'); R.style.setProperty('--side',Math.round(w)+'px'); var k=stage.clientWidth+'x'+stage.clientHeight; if(k!==last){last=k; mute=true; window.dispatchEvent(new Event('resize')); mute=false;}},30);}
+  var mute=false;
+  function open(k){if(!on) return; if(cur==='bp'&&k!=='bp'&&bp&&!bp.hidden){var x=$('bp-x'); cur=k; if(x) x.click();} cur=k; R.dataset.m=k; R.classList.remove('big'); hp.hidden=k!=='hp'; if(k) card(false); if(k&&k!=='bp') tip(false);
+    if(S[k]){S[k].scrollTop=0; var b=S[k].querySelector(':scope>.m-grab b'); if(b) b.textContent=k==='go'?'이동':k==='env'?'시간·날씨':N[k];} $('mtab').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-expanded',String(b.dataset.m===k));}); fit();}
+  function tip(v){$('mtip').hidden=!v; if(!v){try{localStorage.setItem('cm4-help','0');}catch(e){}}}
+  function card(v){$('mcard').hidden=!v;}
+  function text(){var t=$('vp-sum').textContent,p=t.split(' · '); $('msel').textContent=p[0]+(p[0].match(/층$/)?'':''); $('mcard-t').textContent=t; $('mv-f').textContent=$('vp-fo').textContent; var d=$('vp-dir').querySelector('[aria-pressed="true"]'); $('mv-d').textContent=(d?d.textContent:'방향')+' 창 ›';}
+  $('mtab').addEventListener('click',function(e){var b=e.target.closest('button'); if(b) open(cur===b.dataset.m?'':b.dataset.m);});
+  $('msel').addEventListener('click',function(){open(cur==='vp'?'':'vp');});
+  $('mcard').querySelector('.x').addEventListener('click',function(){card(false);});
+  $('mcard-v').addEventListener('click',function(){card(false); $('vp-go').click();}); $('mcard-p').addEventListener('click',function(){open('vp');});
+  $('mtip').querySelector('button').addEventListener('click',function(){tip(false);});
+  $('mview').querySelector('.out').addEventListener('click',function(){$('vp-go').click();});
+  $('mview').querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){$(b.dataset.c).click();});});
+  $('mv-d').addEventListener('click',function(){var l=[].filter.call($('vp-dir').querySelectorAll('button'),function(b){return !b.disabled;}),i=l.findIndex(function(b){return b.getAttribute('aria-pressed')==='true';}); if(l.length) l[(i+1)%l.length].click(); text();});
+  bar.addEventListener('click',function(e){if(on&&cur==='go'&&e.target.closest('button')&&!e.target.closest('.m-grab')) open('');});
+  $('vp-go').addEventListener('click',function(){if(on) open('');});
+  stage.addEventListener('pointerup',function(){tap=performance.now();},true);
+  new MutationObserver(function(){text(); if(on&&performance.now()-tap<700&&!B.classList.contains('viewing')&&cur!=='vp'){if(cur) open(''); card(true);}}).observe($('vp-sum'),{childList:true,characterData:true,subtree:true});
+  new MutationObserver(text).observe($('vp-dir'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+  new MutationObserver(function(){var v=B.classList.contains('viewing'); if(R.classList.contains('view')!==(v&&on)){R.classList.toggle('view',v&&on); if(on){card(false); open('');}} text();}).observe(B,{attributes:true,attributeFilter:['class']});
+  if(bp) new MutationObserver(function(){if(!on) return; grab(bp,N.bp); if(!bp.hidden&&cur!=='bp') open('bp'); else if(bp.hidden&&cur==='bp') open(''); else if(cur==='bp') fit();}).observe(bp,{attributes:true,attributeFilter:['hidden'],childList:true});
+  function head(before,cls,t){var p=document.createElement('p'); p.className='m-g '+cls; p.textContent=t; bar.insertBefore(p,before);}
+  var pills=null, made=false; function build(){if(made) return; made=true; [[S.vp,'조망·시세'],[S.lp,'지도 표시'],[hp,'사용법'],[bar,'이동']].forEach(function(a){grab(a[0],a[1]);});
+    var sg=bar.querySelectorAll('.seg'); sg.forEach(function(s){var l=s.getAttribute('aria-label'); head(s,s.classList.contains('st')||s.classList.contains('vw')?'go':'env',{'조명':'시간','역으로 이동':'역 주변','시점':'장소·시점'}[l]||l);});
+    pills=document.createElement('div'); pills.className='m-p'; head($('spin'),'env','지도'); bar.insertBefore(pills,$('spin'));}
+  // 컴퓨터로 돌아가면 버튼을 원래 자리로 되돌린다
+  var PO=['spin','names','under','city','parcels','topview'];
+  function mode(){var m=mq.matches; R.classList.toggle('land',m&&innerWidth>innerHeight&&innerHeight<=480); if(m===on) return; on=m; window.__mob=m; R.classList.toggle('mob',m);
+    if(m){build(); ['spin','under','city','parcels'].forEach(function(i){pills.appendChild($(i));}); var first=false; try{first=localStorage.getItem('cm4-help')!=='0';}catch(e){} open(''); card(false); if(first) tip(true); text();}
+    else {if(made) PO.forEach(function(i){bar.appendChild($(i));}); cur=''; R.removeAttribute('data-m'); R.classList.remove('big','view'); R.style.removeProperty('--sheet'); R.style.removeProperty('--side'); hp.hidden=true; last=''; setTimeout(function(){mute=true;window.dispatchEvent(new Event('resize'));mute=false;},30);}}
+  window.addEventListener('resize',function(){if(mute) return; mode(); if(on) fit();}); mode(); if(on) setTimeout(function(){last='';fit();},60);
+  window.__msheet=open;
 })();
 </script>
 </body>
