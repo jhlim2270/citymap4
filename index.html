@@ -526,6 +526,7 @@ html:not(.mob) .bar .seg button,html:not(.mob) .bar .pill{padding-left:10px;padd
 .fp-s text{font-family:var(--font);text-anchor:middle;fill:#18212d}.fp-s .fn{font-size:9.5px;font-weight:700}.fp-s .fs{font-size:7.5px;font-weight:600}.fp-s .fa{font-size:7.5px;fill:#5d6878}.fp-s .fb{font-size:7.5px;fill:#5d6878}
 .fp-a{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 /* 시세로 나누기 */
+.pb-lg li.nil i{background:repeating-linear-gradient(45deg,#fff,#fff 3px,#c3c9d2 3px,#c3c9d2 4px)}.pb-lg li small{color:var(--ink-dim);font-size:10.5px}
 .lp-g small{font-weight:500;font-size:10.5px;margin-left:3px}
 .pb-in{display:flex;flex-direction:column;gap:7px;margin:4px 0 6px}.pb-in[hidden]{display:none}
 .lp-body .pb .px-seg{display:grid;grid-template-columns:1fr 1fr}
@@ -645,7 +646,7 @@ html:not(.mob) .hp:not([hidden]),html:not(.mob) .bp:not([hidden]),.stc:not([hidd
       <li><b>지도의 아무 건물이나 누르면</b> 그 건물의 건축물대장 정보(층수·용도·사용승인 연도·세대수)와 오피스텔·빌라·주상복합·분양권 실거래가, 월별 추이가 나와요(법정동·지번으로 연결). 아파트 단지 건물은 층별 조망이 열려요.</li>
       <li><b>지도 표시</b>에서 역, 단지 이름, 동 번호, 주요 건물, 하천·공원을 켜고 끌 수 있어요. <b>건물 유형 색</b>을 켜면 아파트·주상복합·오피스텔·빌라·단독·상가 건물의 지붕과 윗부분에 색이 칠해져 한눈에 구분돼요(건축물대장의 주용도 기준, 대장에 없는 건물은 국토부 거래 자료와 이름으로 분류). <b>학교</b>와 <b>단지별 이름</b>(양지마을 1단지 금호, 파크타운 롯데처럼 한 마을 안의 각 단지) 같은 세부 이름은 처음엔 꺼져 있어 마을 이름만 보입니다. 이 칸도 접을 수 있어요.</li>
       <li><b>선택한 유형만 남기기</b>를 켜면 고른 유형의 건물만 색 없이 원래 모습으로 남고 나머지 건물은 사라져요. 조망 칸의 <b>분당구 유형별 실거래가</b>의 <b>지도에 이 유형만 남기기</b>를 눌러도 돼요. 다시 누르면 모두 돌아와요. 오피스텔이면서 상가도 있는 건물처럼 용도가 여러 개면 해당 유형마다 모두 나와요.</li>
-      <li><b>시세로 나누기</b>를 켜면 단지가 국평(전용 84㎡) 가격이나 전용 3.3㎡당 가격 구간에 따라 색으로 칠해져요. 구간(기본 10·15·20·25억)은 직접 바꿀 수 있고, <b>이 금액 이상만 남기기</b>를 누르면 기준에 못 미치는 단지와 다른 건물이 사라져요.</li>
+      <li><b>시세로 나누기</b>를 켜면 단지가 국평(전용 84㎡) 가격이나 전용 3.3㎡당 가격 구간에 따라 색으로 칠해져요. 국평은 전용 80~85㎡대 거래만 보고, 국평 타입이 없거나 최근 국평 거래가 없는 단지는 칠하지 않아요. 구간(기본 10·15·20·25억)은 직접 바꿀 수 있고, <b>이 금액 이상만 남기기</b>를 누르면 기준에 못 미치는 단지와 다른 건물이 사라져요.</li>
       <li>단지를 고르면 <b>준공년도·세대수·동 수·최고층</b>이 조망 칸에 나와요. 통합 단지 이름 옆 괄호는 그 마을에 속한 세부 단지예요(예: 백현마을 1–9단지).</li>
       <li><b>임장 경로</b>는 고른 단지·생활권·동을 걸어서 돌아보는 순서를 건물을 피해 계산해요. 걷는 속도와 지점마다 살펴보는 시간을 정하면 구간별 거리와 걸리는 시간, 오르막을 알려 주고, <b>따라 걷기</b>로 미리 돌아볼 수 있어요.</li>
       <li><b>평면도</b>를 펼치면 고른 단지의 타입(전용면적)이 나오고, 타입을 누르면 면적과 준공년도로 짐작해 그린 약식 평면도가 나와요. 주황 점은 고른 동에서 신고된 타입이에요. 실제 평면도는 <b>네이버에서 실제 평면도 찾기</b>로 확인하세요.</li>
@@ -2737,7 +2738,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
       h+=cell('준공',I.y0?(I.y0===I.y1?I.y0+'년':I.y0+'~'+String(I.y1).slice(2)+'년'):'–',I.y0?(NOWY-I.y1+1)+(I.y0!==I.y1?'~'+(NOWY-I.y0+1):'')+'년차':'');
       h+=cell('세대수',I.hh?I.hh.toLocaleString('ko-KR')+(I.all?'':'+'):'–',I.subs>1?I.subs+'개 단지':'');
       h+=cell('규모',I.dongs+'개 동','최고 '+I.fl+'층');
-      if(P) h+=cell(P.est?'국평 환산':'국평 84㎡',(P.est?'≈':'')+eok(P.p84),P.est?'84㎡ 거래 없음':P.n84+'건 중간값')+cell('전용 3.3㎡당',manw(P.ppy),'최근 12개월 '+P.n+'건');
+      if(P) h+=cell('국평 84㎡',P.p84==null?'–':eok(P.p84),P.p84==null?'국평 거래 없음':P.n84+'건 중간값')+cell('전용 3.3㎡당',manw(P.ppy),'최근 12개월 '+P.n+'건');
       ci.innerHTML='<p class="ci-t">'+esc(unitName(k))+(VILS[k]&&VTAG[VILS[k].name]?' <small>'+esc(VTAG[VILS[k].name])+'</small>':'')+'</p><div class="ci-g">'+h+'</div>'+(P?'':'<button type="button" class="ci-b" id="ci-px">시세 불러오기</button>');
       ci.hidden=false; ci.classList.remove('in'); void ci.offsetWidth; ci.classList.add('in');
       var b=$('ci-px'); if(b) b.addEventListener('click',function(){b.textContent='불러오는 중…'; b.disabled=true; pxAll().then(function(){ciKey=''; ciDraw();},function(){b.textContent='시세를 불러오지 못했어요'; });});}
@@ -2753,23 +2754,23 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
         ks.forEach(function(k){acc[k]={a:[],p:[],n:0}; var v=/^v(\d+)$/.exec(k); if(v){var G=VWG[+v[1]]; byRoad[G[2]+'|'+parseInt(G[3],10)]=k;} else own.push(k);});
         ok.forEach(function(l){l.forEach(function(t){if(t.cancelled) return; var pr=+String(t.price).replace(/,/g,''), ar=+t.area; if(!(pr>0&&ar>0)) return;
           var hit=[], k=t.road?byRoad[t.road+'|'+parseInt(t.rbon,10)]:null; if(k) hit.push(k); else own.forEach(function(o){var h=false; try{h=pxHit(o,t);}catch(e){} if(h) hit.push(o);});
-          hit.forEach(function(k){var A=acc[k]; A.n++; A.p.push(pr/(ar/3.3058)); if(ar>=80&&ar<90) A.a.push(pr);});});});
-        ks.forEach(function(k){var A=acc[k]; if(!A.n) return; var ppy=med(A.p), est=!A.a.length; PX.by[k]={n:A.n,n84:A.a.length,ppy:ppy,p84:est?ppy*84.9/3.3058:med(A.a),est:est};});
+          hit.forEach(function(k){var A=acc[k]; A.n++; A.p.push(pr/(ar/3.3058)); if(ar>=80&&ar<86) A.a.push(pr);});});});
+        ks.forEach(function(k){var A=acc[k]; if(!A.n) return; var ppy=med(A.p), est=!A.a.length; PX.by[k]={n:A.n,n84:A.a.length,ppy:ppy,p84:est?null:med(A.a),est:est};});   // 국평(전용 80~85㎡대) 거래가 없으면 국평 값은 비워 둔다. 다른 면적으로 환산하지 않는다
         PX.ready=true; return PX.by;});
       return PX.loading;}
     function pxUnit(k){if(!PX.ready) return null; var V=VILS[k]; if(!V) return PX.by[k]||null;
       var a=V.subs.map(function(s){return PX.by[s];}).filter(function(x){return x;}); if(!a.length) return null;
       var n=0,n84=0,wp=0,w8=0,e8=[]; a.forEach(function(x){n+=x.n; n84+=x.n84; wp+=x.ppy*x.n; if(!x.est) e8.push(x.p84);}); var ppy=wp/n;
-      return {n:n,n84:n84,ppy:ppy,p84:e8.length?med(e8):ppy*84.9/3.3058,est:!e8.length};}
-    function pxVal(k){var P=PX.by[k]; if(!P) return null; return PX.mode==='p84'?P.p84/10000:P.ppy;}
+      return {n:n,n84:n84,ppy:ppy,p84:e8.length?med(e8):null,est:!e8.length};}
+    function pxVal(k){var P=PX.by[k]; if(!P) return null; if(PX.mode==='p84') return P.p84==null?null:P.p84/10000; return P.ppy;}
     function pxBand(v){var th=PX.th[PX.mode], i=0; while(i<th.length&&v>=th[i]) i++; return i;}
     var RAMP=['#fff1b8','#ffd166','#ffa94d','#f76b3c','#d9365e','#9c2a8c','#5b1a8a','#2a0f5c'];
     function pxCol(i,n){if(n<=1) return RAMP[3]; var t=i/(n-1)*(RAMP.length-1), a=Math.floor(t), b=Math.min(RAMP.length-1,a+1), f=t-a, A=new THREE.Color(RAMP[a]), B=new THREE.Color(RAMP[b]); return '#'+A.lerp(B,f).getHexString();}
     function pxLab(i){var th=PX.th[PX.mode], u=PX.mode==='p84'?function(v){return v+'억';}:function(v){return manw(v);}; return i===0?u(th[0])+' 미만':i===th.length?u(th[i-1])+' 이상':u(th[i-1])+'~'+u(th[i]);}
     function pxClear(){PX.mesh.forEach(function(m){scene.remove(m); m.geometry.dispose(); m.material.dispose();}); PX.mesh=[];}
     function pxPaint(){pxClear(); pxLabels(); if(window.__onlySync) window.__onlySync(); if(!PX.on||!PX.ready){pxLegend(); return;} var kmin=PX.keep?PX.min[PX.mode]:null;
-      var n=PX.th[PX.mode].length+1, gs=[], none=[], cnt=[], i; for(i=0;i<n;i++){gs.push([]); cnt.push(0);}
-      Object.keys(SUBS).forEach(function(k){var v=pxVal(k), tg; if(kmin!=null&&(v==null||v<kmin)) return; if(v==null) tg=none; else {var b=pxBand(v); tg=gs[b]; cnt[b]++;}
+      var n=PX.th[PX.mode].length+1, gs=[], none=[], cnt=[], i; PX.nil=0; for(i=0;i<n;i++){gs.push([]); cnt.push(0);}
+      Object.keys(SUBS).forEach(function(k){var v=pxVal(k), tg; if(kmin!=null&&(v==null||v<kmin)) return; if(v==null){PX.nil++; if(PX.mode==='p84') return; tg=none;} else {var b=pxBand(v); tg=gs[b]; cnt[b]++;}
         SUBS[k].list.forEach(function(D){D.parts.forEach(function(b){tg.push.apply(tg,tShell(b.poly,b.top));});});});
       for(i=0;i<n;i++) if(gs[i].length){var m=tMerge(gs[i],pxCol(i,n)); m.userData.px=1; scene.add(m); PX.mesh.push(m);}
       if(none.length){var g=tMerge(none,'#c3c9d2'); g.userData.px=1; scene.add(g); PX.mesh.push(g);}
@@ -2803,15 +2804,15 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
     var pb=$('pb');
     function pxLegend(){var lg=$('pb-lg'); if(!lg) return; if(!PX.ready||!PX.on){lg.innerHTML=''; return;} var n=PX.th[PX.mode].length+1, h='';
       for(var i=n-1;i>=0;i--) h+='<li><i style="background:'+pxCol(i,n)+'"></i><span>'+pxLab(i)+'</span><b>'+((PX.cnt&&PX.cnt[i])||0)+'</b></li>';
-      h+='<li><i style="background:#c3c9d2"></i><span>최근 거래 없음</span><b></b></li>'; lg.innerHTML=h;}
+      h+=PX.mode==='p84'?'<li class="nil"><i></i><span>국평 거래 없음 <small>칠하지 않음</small></span><b>'+(PX.keep?'':PX.nil||0)+'</b></li>':'<li><i style="background:#c3c9d2"></i><span>최근 거래 없음</span><b>'+(PX.keep?'':PX.nil||0)+'</b></li>'; lg.innerHTML=h;}
     function pxList(){var box=$('pb-list'); if(!box) return; if(!PX.ready){box.innerHTML=''; return;} var rows=Object.keys(SUBS).map(function(k){return [k,pxVal(k)];}).filter(function(r){return r[1]!=null;}).sort(function(a,b){return b[1]-a[1];}), n=PX.th[PX.mode].length+1;
-      box.innerHTML=rows.map(function(r){var P=PX.by[r[0]]; return '<button type="button" data-k="'+esc(r[0])+'"><i style="background:'+pxCol(pxBand(r[1]),n)+'"></i><span>'+esc((GNAME[r[0]]||r[0]).split(' · ')[0])+'</span><b>'+(PX.mode==='p84'?(P.est?'≈':'')+eok(P.p84):manw(P.ppy))+'</b></button>';}).join('');}
+      box.innerHTML=rows.map(function(r){var P=PX.by[r[0]]; return '<button type="button" data-k="'+esc(r[0])+'"><i style="background:'+pxCol(pxBand(r[1]),n)+'"></i><span>'+esc((GNAME[r[0]]||r[0]).split(' · ')[0])+'</span><b>'+(PX.mode==='p84'?eok(P.p84):manw(P.ppy))+'</b></button>';}).join('');}
     function pxUI(){if(!pb) return; $('pb-on').setAttribute('aria-pressed',String(PX.on)); $('pb-in').hidden=!PX.on;
       pb.querySelectorAll('#pb-mode button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.m===PX.mode));});
       var u=PX.mode==='p84'?'억 원':'만 원'; $('pb-u').textContent=u; $('pb-u2').textContent=PX.mode==='p84'?'억 이상':'만 이상';
       if(document.activeElement!==$('pb-th')) $('pb-th').value=PX.th[PX.mode].join(', '); if(document.activeElement!==$('pb-min')) $('pb-min').value=PX.min[PX.mode]; $('pb-min').step=PX.mode==='p84'?'0.5':'100';
       var kb=$('pb-keep'); kb.setAttribute('aria-pressed',String(PX.keep)); kb.textContent=PX.keep?'모든 단지 다시 보기':'이 금액 이상만 남기기';
-      var st=$('pb-st'); st.textContent=PX.err?'시세를 불러오지 못했어요. www.citymap4.com 에서 열어 주세요.':!PX.ready?'국토부 실거래가를 불러오는 중…':PX.keep?PX.kept+'개 단지가 남았어요. 나머지 건물은 숨겼어요.':(PX.mode==='p84'?'84㎡(전용 80~90㎡) 거래의 중간값이에요. ≈ 표시는 84㎡ 거래가 없어 3.3㎡당 가격으로 환산한 값이에요.':'전용면적 3.3㎡당 거래가의 중간값이에요.');}
+      var st=$('pb-st'); st.textContent=PX.err?'시세를 불러오지 못했어요. www.citymap4.com 에서 열어 주세요.':!PX.ready?'국토부 실거래가를 불러오는 중…':PX.keep?PX.kept+'개 단지가 남았어요. 나머지 건물은 숨겼어요.':(PX.mode==='p84'?'국평(전용 80~85㎡대) 거래의 중간값이에요. 국평 타입이 없거나 최근 12개월에 국평 거래가 없는 단지는 칠하지 않고 순위에서도 빼요.':'전용면적 3.3㎡당 거래가의 중간값이에요.');}
     function pxRefresh(){if(PX.keep&&PX.on) pxKeepApply(); else {PX.set=null; PX.hid=null; pxPaint(); pxList(); pxUI();} ciKey=''; ciDraw();}
     function pxNeed(then){if(PX.ready){then(); return;} PX.err=false; pxUI(); pxAll().then(function(){then();},function(){PX.err=true; PX.on=false; PX.keep=false; pxUI(); $('pb-in').hidden=false;});}
     if(pb){
