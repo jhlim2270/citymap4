@@ -519,6 +519,12 @@ html:not(.mob) .bar .seg button,html:not(.mob) .bar .pill{padding-left:10px;padd
 .rt-pin{position:absolute;left:0;top:0;pointer-events:auto;min-width:26px;height:26px;padding:0 6px;border:2px solid #fff;background:var(--acc2);color:#fff;font:700 12px var(--font);cursor:pointer;box-shadow:0 2px 6px rgba(16,24,40,.35);transition:background .2s,scale .2s}
 .rt-pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:10px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(16,24,40,.25)}
 .rt-pin.s{background:var(--acc)}.rt-pin.on{background:#ffd43b;color:#18212d;scale:1.18;z-index:2}
+.fp-c{display:flex;flex-wrap:wrap;gap:5px}.fp-c button{position:relative;min-height:32px;padding:5px 10px;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.fp-c i{position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#e8590c}.fp-c button[aria-pressed="true"] i{background:#ffd43b}
+.fp-t{margin:0;font-size:12.5px;line-height:1.5}.fp-t b{font-size:13.5px}.fp-t span{color:var(--ink-dim);display:block}
+.fp-s{border:1px solid var(--line);background:#fff;padding:6px;animation:ffade .3s ease both}.fp-s svg{display:block;width:100%;height:auto}
+.fp-s text{font-family:var(--font);text-anchor:middle;fill:#18212d}.fp-s .fn{font-size:9.5px;font-weight:700}.fp-s .fs{font-size:7.5px;font-weight:600}.fp-s .fa{font-size:7.5px;fill:#5d6878}.fp-s .fb{font-size:7.5px;fill:#5d6878}
+.fp-a{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 /* 시세로 나누기 */
 .lp-g small{font-weight:500;font-size:10.5px;margin-left:3px}
 .pb-in{display:flex;flex-direction:column;gap:7px;margin:4px 0 6px}.pb-in[hidden]{display:none}
@@ -589,6 +595,10 @@ html:not(.mob) .hp:not([hidden]),html:not(.mob) .bp:not([hidden]),.stc:not([hidd
     <div class="vp-f"><span id="vp-dl">창 방향</span><div class="vp-dir" id="vp-dir" role="group" aria-labelledby="vp-dl"></div></div>
     <button type="button" id="vp-go" class="vp-go">이 층에서 보기</button>
     <p class="vp-info" id="vp-info" aria-live="polite"></p>
+    <section class="rt" id="fp" aria-label="평면도">
+      <div class="rt-h"><h3>평면도 <small>타입별 약식</small></h3><button type="button" class="vp-tog" id="fp-tog" aria-expanded="false" aria-controls="fp-b">펼치기</button></div>
+      <div class="rt-b" id="fp-b" hidden></div>
+    </section>
     <div class="vp-px" id="vp-px"></div>
     <section class="rt" id="rt" aria-label="임장 경로">
       <div class="rt-h"><h3>임장 경로 <small id="rt-for"></small></h3><button type="button" class="vp-tog" id="rt-tog" aria-expanded="false" aria-controls="rt-b">펼치기</button></div>
@@ -638,6 +648,7 @@ html:not(.mob) .hp:not([hidden]),html:not(.mob) .bp:not([hidden]),.stc:not([hidd
       <li><b>시세로 나누기</b>를 켜면 단지가 국평(전용 84㎡) 가격이나 전용 3.3㎡당 가격 구간에 따라 색으로 칠해져요. 구간(기본 10·15·20·25억)은 직접 바꿀 수 있고, <b>이 금액 이상만 남기기</b>를 누르면 기준에 못 미치는 단지와 다른 건물이 사라져요.</li>
       <li>단지를 고르면 <b>준공년도·세대수·동 수·최고층</b>이 조망 칸에 나와요. 통합 단지 이름 옆 괄호는 그 마을에 속한 세부 단지예요(예: 백현마을 1–9단지).</li>
       <li><b>임장 경로</b>는 고른 단지·생활권·동을 걸어서 돌아보는 순서를 건물을 피해 계산해요. 걷는 속도와 지점마다 살펴보는 시간을 정하면 구간별 거리와 걸리는 시간, 오르막을 알려 주고, <b>따라 걷기</b>로 미리 돌아볼 수 있어요.</li>
+      <li><b>평면도</b>를 펼치면 고른 단지의 타입(전용면적)이 나오고, 타입을 누르면 면적과 준공년도로 짐작해 그린 약식 평면도가 나와요. 주황 점은 고른 동에서 신고된 타입이에요. 실제 평면도는 <b>네이버에서 실제 평면도 찾기</b>로 확인하세요.</li>
       <li><b>지하 보기</b>는 땅을 비쳐 지하철 노선을 보여 줘요.</li>
       <li class="pc">패널이 화면을 가리면 오른쪽 위 <b>접기</b>를 누르세요.</li></ul></div>
     <p class="hp-src">탄천·하천·지하철 노선과 역은 OpenStreetMap, 땅 높낮이는 Copernicus DEM(산과 중앙공원 언덕은 SRTM), 동 윤곽과 층수는 브이월드·카카오맵, 거래는 국토교통부 실거래가 공개 자료입니다. 외벽 색은 카카오맵 로드뷰를 보고 맞췄고, 층고 3 m로 단순화한 모형이라 나무·간판·신축 건물은 실제와 다를 수 있어요.</p>
@@ -2972,6 +2983,51 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
       LABELS.forEach(function(l,i){if(l[5]!=='stn') return; var e=labelEls[i], si=STN.findIndex(function(s){return s[0]+'역'===l[0];}); if(si<0) return; e.classList.add('stn'); e.setAttribute('role','button'); e.addEventListener('click',function(){stOpen(si); setSpin(false); goView('st'+si,true);});});}
     window.__stOpen=stOpen; window.__stState=function(){return {i:SC.i,err:SC.err,n:SC.d?SC.d.length:0,url:SC.url};};
 
+    // ===== 7. 평면도: 동·타입을 고르면 약식 평면도와 네이버 검색 연결 =====
+    var FP={types:null,loading:null,key:'',sel:null};
+    function fpLoad(){if(FP.loading) return FP.loading; var ms=pxMonths(), jobs=[]; ['trade','rent'].forEach(function(kind){ms.forEach(function(m){jobs.push(pxGet(kind,m).then(function(j){return j.items||[];},function(){return [];}));});});
+      FP.loading=Promise.all(jobs).then(function(all){var ks=Object.keys(SUBS), byRoad={}, own=[], T={}, any=false; ks.forEach(function(k){var v=/^v(\d+)$/.exec(k); if(v){var G=VWG[+v[1]]; byRoad[G[2]+'|'+parseInt(G[3],10)]=k;} else own.push(k);});
+        all.forEach(function(l){l.forEach(function(t){var ar=+t.area; if(!(ar>0)) return; any=true; var hit=[], k=t.road?byRoad[t.road+'|'+parseInt(t.rbon,10)]:null; if(k) hit.push(k); else own.forEach(function(o){var h=false; try{h=pxHit(o,t);}catch(e){} if(h) hit.push(o);});
+          hit.forEach(function(k){var M=T[k]=T[k]||{}, id=Math.floor(ar+.05), e=M[id]=M[id]||{a:id,n:0,ex:{},dg:{}}; e.n++; e.ex[ar.toFixed(2)]=1; var d=String(t.aptDong||'').replace(/동$/,'').trim(); if(d) e.dg[d]=(e.dg[d]||0)+1;});});});
+        if(!any){FP.loading=null; throw new Error('nodata');} FP.types=T; return T;}); return FP.loading;}
+    function fpSpec(A,year,tower){var old=!year||year<2000, rooms=A<33?0:A<46?1:A<56?2:A<100?3:A<140?4:A<185?4:5, baths=A<56?1:A<70?(old?1:2):A<185?2:3;
+      if(old&&A>=46&&A<52) rooms=2; var bays=A<33?1:old?(A<70?2:A<135?3:4):(A<50?2:A<75?3:4); if(tower&&bays>3) bays=3; return {rooms:rooms,baths:baths,bays:bays,old:old};}
+    function fpSvg(A,S,dir,tower){var D=clamp(A*1.08/(Math.max(1,S.bays)*3.9),6.5,13), Wm=A*1.08/D, sc=Math.min(280/Wm,190/(D+1.6)), W=Wm*sc, Hh=D*sc, bal=1.5*sc, x0=(300-W)/2, y0=14, R=[], h='';
+      function cell(x,y,w,h_,name,cls){R.push({x:x,y:y,w:w,h:h_,n:name,c:cls||''});}
+      var df=Hh*.43, db=Hh*.4, dm=Hh-df-db, yF=y0+Hh-df, yM=y0+db;
+      if(!S.rooms){cell(x0,yF,W,df,'거실 겸 침실','l'); cell(x0,y0,W*.45,db+dm,'주방','k'); cell(x0+W*.45,y0,W*.27,db+dm,'욕실','b'); cell(x0+W*.72,y0,W*.28,db+dm,'현관','e');}
+      else {var fr=Math.min(S.rooms,S.bays-1), shares=[1.3], i; for(i=0;i<fr;i++) shares.push(1); var tot=shares.reduce(function(a,b){return a+b;},0), lw=W*shares[0]/tot, rw=fr?(W-lw)/fr:0, li=fr>1?1:0, x=x0;
+        // 앞줄(창 쪽): 침실 · 거실 · 침실
+        for(i=0;i<=fr;i++){if(i===li){cell(x,yF-(fr?dm*.0:0),lw,df,'거실','l'); x+=lw;} else {var bi=i<li?i:i-1; cell(x,yF,rw,df,bi===fr-1&&S.rooms>=3?'안방':'침실 '+(bi+1),'r'); x+=rw;}}
+        // 뒷줄: 현관 · 욕실 · 주방·식당 · (욕실 2) · 나머지 침실. 너비가 모자라면 같은 비율로 줄인다
+        var back=S.rooms-fr, items=[['현관',1.5,'e'],['욕실'+(S.baths>1?' 1':''),1.8,'b'],['주방·식당',0,'k']]; for(i=1;i<S.baths;i++) items.push(['욕실 '+(i+1),1.8,'b']); for(i=0;i<back;i++) items.push(['침실 '+(fr+i+1),Math.max(2.7,Math.min(3.6,Wm/(back+2))),'r']);
+        var fixed=items.reduce(function(a,q){return a+q[1];},0), kw=Math.max(2.6,Wm*.24,Wm-fixed), kk=Wm/(fixed+kw), bx=x0; items.forEach(function(q){var w=(q[1]||kw)*kk*sc; cell(bx,y0,w,db,q[0],q[2]); bx+=w;});
+        cell(x0,yM,W,dm,'복도','h');}
+      var COL={l:'#eaf1fd',r:'#f3f5f8',k:'#fff6e0',b:'#e3f4f1',e:'#f0ece6',h:'#ffffff'}, sumA=0; R.forEach(function(r){r.a=r.w*r.h; sumA+=r.a;});
+      h+='<rect x="'+x0.toFixed(1)+'" y="'+(y0+Hh).toFixed(1)+'" width="'+W.toFixed(1)+'" height="'+bal.toFixed(1)+'" fill="#f8fafc" stroke="#8a96a8" stroke-width="1" stroke-dasharray="4 3"/><text x="150" y="'+(y0+Hh+bal/2+3.5).toFixed(1)+'" class="fb">'+(S.old?'발코니':'발코니(확장)')+' · '+esc(dir||'창')+' 쪽</text>';
+      R.forEach(function(r){h+='<rect x="'+r.x.toFixed(1)+'" y="'+r.y.toFixed(1)+'" width="'+r.w.toFixed(1)+'" height="'+r.h.toFixed(1)+'" fill="'+COL[r.c]+'" stroke="#18212d" stroke-width="'+(r.c==='h'?.6:1.4)+'"/>'; var m2=r.a/sumA*A, cx=r.x+r.w/2, cy=r.y+r.h/2, small=r.w<50||r.h<24;
+        if(r.c==='h'){h+='<text x="'+cx.toFixed(1)+'" y="'+(cy+3).toFixed(1)+'" class="fs">복도</text>';} else {h+='<text x="'+cx.toFixed(1)+'" y="'+(cy+(small?3:-1)).toFixed(1)+'" class="'+(small?'fs':'fn')+'">'+esc(r.n)+'</text>'; if(!small) h+='<text x="'+cx.toFixed(1)+'" y="'+(cy+11).toFixed(1)+'" class="fa">약 '+m2.toFixed(m2<10?1:0)+'㎡</text>';}});
+      h+='<rect x="'+x0.toFixed(1)+'" y="'+y0+'" width="'+W.toFixed(1)+'" height="'+Hh.toFixed(1)+'" fill="none" stroke="#18212d" stroke-width="2.6"/>';
+      h+='<text x="150" y="9" class="fa">약 '+Wm.toFixed(1)+' m</text><text x="'+(x0-5).toFixed(1)+'" y="'+(y0+Hh/2).toFixed(1)+'" class="fa" transform="rotate(-90 '+(x0-5).toFixed(1)+' '+(y0+Hh/2).toFixed(1)+')">약 '+D.toFixed(1)+' m</text>';
+      return '<svg viewBox="0 0 300 '+(y0+Hh+bal+6).toFixed(0)+'" role="img" aria-label="전용 '+A+'㎡ 약식 평면도: 방 '+S.rooms+'개, 욕실 '+S.baths+'개">'+h+'</svg>';}
+    function fpTower(D){var b=D.parts[0], h=hull(b.poly), x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; h.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1]);}); var es=0, lon=0; h.forEach(function(q,i){var n=h[(i+1)%h.length], l=Math.hypot(n[0]-q[0],n[1]-q[1]); es+=l; lon=Math.max(lon,l);}); return lon/es<.3&&D.floors>=20;}
+    var fp=$('fp');
+    function fpDraw(){if(!fp||!cur.D) return; var D=cur.D, k=D.s, key=k+'|'+D.id+'|'+(FP.types?1:0)+'|'+(cur.face?cur.face.dir:'')+'|'+FP.sel+'|'+(FP.err?1:0); if(key===FP.key) return; FP.key=key;
+      var body=$('fp-b'); if(body.hidden) return;
+      if(FP.err){body.innerHTML='<p class="rt-m">거래 자료를 불러오지 못해 타입을 알 수 없어요. www.citymap4.com 에서 열어 주세요.</p>'; return;}
+      if(!FP.types){body.innerHTML='<p class="rt-m">이 단지의 타입을 불러오는 중…</p>'; fpLoad().then(function(){FP.key=''; fpDraw();},function(){FP.err=true; FP.key=''; fpDraw();}); return;}
+      var M=FP.types[k]||{}, ts=Object.keys(M).map(function(i){return M[i];}).sort(function(a,b){return a.a-b.a;}), nm=(GNAME[k]||k).split(' · ')[0], I=infoOf(k), yr=I&&I[0], tower=fpTower(D);
+      if(!ts.length){body.innerHTML='<p class="rt-m">최근 12개월 매매·전월세 신고가 없어 타입을 알 수 없어요.</p>'+fpLink(nm,D,null); return;}
+      var here=ts.filter(function(t){return t.dg[D.num];}), def=(here.length?here:ts).slice().sort(function(a,b){return (b.dg[D.num]||0)-(a.dg[D.num]||0)||b.n-a.n;})[0]; if(!FP.sel||!M[FP.sel]) FP.sel=def.a; var T=M[FP.sel], S=fpSpec(T.a,yr,tower), ex=Object.keys(T.ex).sort();
+      var h='<div class="px-chips fp-c" role="group" aria-label="타입(전용면적)">'+ts.map(function(t){return '<button type="button" data-a="'+t.a+'" aria-pressed="'+(t.a===T.a)+'">'+t.a+'㎡'+(t.dg[D.num]?'<i title="이 동에서 신고된 타입"></i>':'')+'</button>';}).join('')+'</div>';
+      h+='<p class="fp-t"><b>전용 '+(ex.length<=3?ex.join(' · '):ex[0]+'~'+ex[ex.length-1])+'㎡</b> <span>전용 '+(T.a/3.3058).toFixed(1)+'평 · 방 '+(S.rooms||1)+' · 욕실 '+S.baths+' · '+(tower?'타워형':'판상형')+' '+S.bays+'베이 추정</span></p>';
+      h+='<div class="fp-s">'+fpSvg(T.a,S,cur.face?cur.face.dir:'',tower)+'</div>';
+      h+='<p class="vp-note">'+(here.length?(T.dg[D.num]?D.num+'동에서 신고된 타입이에요. ':'점이 찍힌 타입이 '+D.num+'동에서 신고된 타입이에요. '):'동별 타입 자료가 없어 단지 전체 타입을 보여 줘요. ')+'이 그림은 전용면적'+(yr?'과 준공년도('+yr+'년)':'')+'로 방 배치를 짐작해 그린 <b>약식 예시</b>예요. 실제 평면·방 개수·방향과 다를 수 있으니 계약 전에는 반드시 실제 평면도를 확인하세요.</p>'+fpLink(nm,D,T);
+      body.innerHTML=h; body.querySelector('.fp-c').addEventListener('click',function(e){var b=e.target.closest('button'); if(!b) return; FP.sel=+b.dataset.a; FP.key=''; fpDraw();});}
+    function fpLink(nm,D,T){var V=VILS[D.v], q=V.dong+' '+(VWNAME[D.s]||nm)+(T?' '+T.a+'㎡':'')+' 평면도'; return '<a class="tr-only fp-a" target="_blank" rel="noopener" href="https://search.naver.com/search.naver?query='+encodeURIComponent(q)+'">네이버에서 실제 평면도 찾기 ↗</a>';}
+    if(fp){var ft=$('fp-tog'), fb=$('fp-b'); var fo=function(on){fb.hidden=!on; ft.setAttribute('aria-expanded',String(on)); ft.textContent=on?'접기':'펼치기'; try{localStorage.setItem('cm4-fpo',on?'1':'0');}catch(e){} if(on){FP.key=''; fpDraw();}}; ft.addEventListener('click',function(){fo(fb.hidden);}); var fs0=null; try{fs0=localStorage.getItem('cm4-fpo');}catch(e){} fo(fs0==='1');}
+    window.__fpSvg=function(A,y,t){return fpSvg(A,fpSpec(A,y,t),'남향',t);};
+    window.__fp=function(){return {ready:!!FP.types,sel:FP.sel,n:FP.types&&cur.D?Object.keys(FP.types[cur.D.s]||{}).length:0,text:fp?$('fp-b').innerText.slice(0,300):''};};
     // ===== 6. 전환 애니메이션 =====
     // 층을 바꾸면 층 띠가 미끄러지듯 옮겨 가고, 창가에서는 승강기처럼 눈높이가 부드럽게 오르내린다
     var AN={D:null,f:0,face:null,by:0,bt:0,eo:0,et:0,e0:0,pulse:null,pt:0,view:false};
@@ -2983,7 +3039,7 @@ window.__glbDept=function(){return (window.GLBX||[]).some(function(m){return m.d
         if(AN.D===cur.D&&AN.f!==cur.f&&!reduce){var dy=(AN.f-cur.f)*FLOOR_H; if(viewing){AN.e0=(window.__eyeOff||0)+dy; AN.et=now;} else {AN.by=floorBand.position.y+dy; AN.bt=now;}}
         if(AN.D!==cur.D){if(AN.D&&!viewing) pulseOn(cur.D); AN.by=0; floorBand.position.y=0; ciKey=''; rtHint();}
         if(viewing&&AN.view&&AN.face&&AN.face!==cur.face) window.__fx();
-        AN.D=cur.D; AN.f=cur.f; AN.face=cur.face; AN.view=viewing; ciDraw();}
+        if(AN.D!==cur.D){if(!AN.D||AN.D.s!==cur.D.s) FP.sel=null;} AN.D=cur.D; AN.f=cur.f; AN.face=cur.face; AN.view=viewing; ciDraw(); fpDraw();}
       if(AN.bt){var k=Math.min(1,(now-AN.bt)/300); floorBand.position.y=AN.by*(1-easeOut(k)); if(k>=1){AN.bt=0; AN.by=0;}}
       if(AN.et){var k2=Math.min(1,(now-AN.et)/(260+Math.min(900,Math.abs(AN.e0)*22))); window.__eyeOff=AN.e0*(1-ease3(k2)); if(k2>=1){AN.et=0; window.__eyeOff=0;}}
       if(AN.pulse){var k3=(now-AN.pt)/1100; if(k3>=1){scene.remove(AN.pulse); AN.pulse.traverse(function(o){if(o.geometry) o.geometry.dispose();}); AN.pulse=null;} else AN.pulse.userData.m.opacity=1-easeOut(k3);}}
