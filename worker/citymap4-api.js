@@ -7,6 +7,7 @@
 //   /sh-trade, /sh-rent           단독·다가구 매매·전월세
 //   /silv                         아파트 분양권·입주권 전매
 //   /bld?sigungu=41135&bjdong=10300&page=1   건축물대장 표제부(건물별 층수·용도·이름), 한 번에 1000건
+//   /subway?station=수내           서울시 실시간 지하철 도착정보 (비밀 값 SEOUL_KEY가 있을 때만)
 //   /parcel?bbox=127.105,37.375,127.110,37.379  브이월드 연속지적도 필지 경계 (경도·위도 범위, 한 번에 약 2 km 안쪽)
 // lawd: 법정동 시군구 코드 5자리(41135 = 성남시 분당구), ym: 계약 연월. 실거래가는 6시간, 지적도는 7일 동안 저장해 두고 다시 씁니다.
 // 브이월드 키는 비밀 값 VWORLD_KEY로 넣습니다. 키를 발급받을 때 등록한 주소(www.citymap4.com)로 요청합니다.
@@ -38,6 +39,7 @@ export default {
     const kind = url.pathname.replace(/^\/+|\/+$/g, '');
     if (kind === 'parcel') return parcel(url, env, ctx, json, origin, req.cf);
     if (kind === 'bld') return bld(url, env, ctx, json, origin);
+    if (kind === 'subway') return subway(url, env, json);
     const lawd = url.searchParams.get('lawd') || '41135', ym = url.searchParams.get('ym') || '';
     if (!SRC[kind]) return json({ error: '주소는 ' + Object.keys(SRC).map((k) => '/' + k).join(', ') + ' 중 하나입니다. 예: /trade?lawd=41135&ym=202611' }, 404);
     if (!/^\d{5}$/.test(lawd) || !/^\d{6}$/.test(ym)) return json({ error: 'lawd(5자리 숫자)와 ym(예: 202611)을 넣어 주세요' }, 400);
@@ -138,4 +140,17 @@ async function bld(url, env, ctx, json, origin) {
   const out = json({ sigungu: sg, bjdong: bj, page, total: num(tag(txt, 'totalCount')) || 0, count: items.length, items }, 200, { 'Cache-Control': 'public, max-age=2592000' });
   ctx.waitUntil(cache.put(ck, out.clone()));
   return out;
+}
+
+// 역 실시간 도착: 서울 열린데이터광장 실시간 지하철 인증키를 비밀 값 SEOUL_KEY로 넣으면 켜집니다. 저장하지 않고 그대로 전달합니다.
+async function subway(url, env, json) {
+  const st = (url.searchParams.get('station') || '').trim();
+  if (!st || st.length > 20) return json({ error: 'station(역 이름)을 넣어 주세요. 예: /subway?station=수내' }, 400);
+  if (!env.SEOUL_KEY) return json({ error: 'Cloudflare에 비밀 값 SEOUL_KEY가 없습니다' }, 503);
+  let j;
+  try {
+    const r = await fetch('http://swopenAPI.seoul.go.kr/api/subway/' + encodeURIComponent(env.SEOUL_KEY) + '/json/realtimeStationArrival/0/20/' + encodeURIComponent(st));
+    j = await r.json();
+  } catch (e) { return json({ error: '서울시 서버 응답을 읽지 못했습니다' }, 502); }
+  return json(j, 200, { 'Cache-Control': 'no-store' });
 }
